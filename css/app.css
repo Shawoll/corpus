@@ -651,11 +651,19 @@ body { display: grid; grid-template-rows: auto 1fr; }
   .icon-btn .label { display: none; }
   .icon-btn { padding: 0; }
 
-  .stage { grid-template-columns: 1fr; }
+  /* the sheet's sizes (main.js reads --peek and --sheet-half off the panel to keep a revealed selection above it), and
+     --above-sheet: how much of it is in view, which the map's bottom controls sit above. setSheet() mirrors the
+     sheet's state onto the stage; when it is full they stay where half left them, under the sheet */
+  .stage {
+    grid-template-columns: 1fr;
+    --peek: 92px; --sheet-half: 0.46; --sheet-h: 86vh;
+    --above-sheet: var(--peek);
+  }
+  @supports (height: 1dvh) { .stage { --sheet-h: 86dvh; } }
+  .stage[data-sheet="half"], .stage[data-sheet="full"] { --above-sheet: calc(var(--sheet-h) * (1 - var(--sheet-half))); }
   .panel {
-    --peek: 92px; --sheet-half: 0.46; /* main.js reads both to keep a revealed selection above the sheet */
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
-    height: 86vh; height: 86dvh;
+    height: var(--sheet-h);
     border-left: 0; border: 1px solid var(--line); border-bottom: 0;
     border-radius: 18px 18px 0 0; box-shadow: var(--shadow);
     transform: translateY(calc(100% - var(--peek)));
@@ -672,10 +680,11 @@ body { display: grid; grid-template-rows: auto 1fr; }
   .panel-inner { padding: 4px 16px 40px; }
   .title { font-size: 26px; }
   /* the zoom buttons sit at the right edge and the layer chips down the left, so the two never meet */
-  .map-controls { bottom: calc(92px + 14px); left: auto; right: 12px; }
+  .map-controls, .hurt-banner, .model-credit { transition: bottom 0.3s var(--ease); }
+  .map-controls { bottom: calc(var(--above-sheet) + 14px); left: auto; right: 12px; }
   .map-hint { display: none; }
   .model-status { top: 46px; max-width: calc(100% - 24px); border-radius: 12px; } /* below the R / L labels */
-  .model-credit { right: auto; left: 12px; bottom: calc(92px + 8px); font-size: 10.5px; } /* clear of the zoom buttons */
+  .model-credit { right: auto; left: 12px; bottom: calc(var(--above-sheet) + 8px); font-size: 10.5px; } /* clear of the zoom buttons */
   /* phones: one Layers button; it opens the chips as a menu below it */
   .layerbar { top: 10px; left: 10px; gap: 6px; }
   .layer-toggle, .layerbar[data-collapsed="true"] .layer-toggle {
@@ -705,7 +714,12 @@ body { display: grid; grid-template-rows: auto 1fr; }
   .side-label small { display: none; }
   .side-label.l, .layerbar ~ .side-label.l, .layerbar[data-collapsed="true"] ~ .side-label.l { left: 56px; }
   .side-label.r { right: 10px; }
-  .hurt-banner { top: auto; bottom: calc(92px + 14px); left: 12px; transform: none; } /* bottom left is free on phones */
+  .hurt-banner { top: auto; bottom: calc(var(--above-sheet) + 14px); left: 12px; transform: none; } /* bottom left is free on phones */
+}
+
+/* short phones: above a half-open sheet there isn't room for the zoom and move groups one above the other */
+@media (max-width: 760px) and (max-height: 620px) {
+  .stage[data-sheet="half"] .map-controls, .stage[data-sheet="full"] .map-controls { flex-direction: row; align-items: flex-end; }
 }
 
 @media (max-width: 420px) {

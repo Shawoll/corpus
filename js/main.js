@@ -851,8 +851,9 @@ async function boot() {
 
   // mobile bottom sheet
   let sheet = 'peek';
+  const stageEl = $('.stage');
   const isMobile = () => matchMedia('(max-width: 760px)').matches;
-  function setSheet(s) { sheet = s; panelEl.dataset.sheet = s; }
+  function setSheet(s) { sheet = s; panelEl.dataset.sheet = s; stageEl.dataset.sheet = s; } // the stage's copy lifts the map's bottom controls
   const order = ['peek', 'half', 'full'];
   const handle = $('.sheet-handle');
   let sy = null;
