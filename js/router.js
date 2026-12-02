@@ -4,6 +4,7 @@
 //   #/g/<id>                a group (e.g. ribs)
 //   #/hurt                  "Where does it hurt?" start
 //   #/r/<id>[/<side>]       a body region
+//   #/quiz                  the quiz (its round lives in the store, not the address)
 export function parse(hash = location.hash) {
   const h = hash.replace(/^#\/?/, '');
   const [path, query] = h.split('?');
@@ -15,6 +16,7 @@ export function parse(hash = location.hash) {
     case 'g': return parts[1] ? { view: 'group', id: parts[1] } : { view: 'home' };
     case 'r': return parts[1] ? { view: 'region', id: parts[1], side: side(parts[2]) } : { view: 'hurt' };
     case 'hurt': return { view: 'hurt' };
+    case 'quiz': return { view: 'quiz' };
     default: return { view: 'home' };
   }
 }

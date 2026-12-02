@@ -24,8 +24,9 @@ const txt = (x) => (typeof x === 'string' ? x : x?.text ?? '');
 const EXT_ICON = '<svg class="ext-ico" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 1.5h5v5M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 // t: js/i18n.js's createT() for the current language; reading: the manifest's "reading" list (free outside sources
-// searched from a page: [{ id, name, url with {q}, lang: { <lang>: url }, on: [structure | group | region | issue] }])
-export function createPanel(graph, t, reading = []) {
+// searched from a page: [{ id, name, url with {q}, lang: { <lang>: url }, on: [structure | group | region | issue] }]);
+// quiz: { topics(st) → [{ id, name, best }], round } from main.js, for the quiz's pages (st.quiz, see js/quiz.js)
+export function createPanel(graph, t, reading = [], quiz = { topics: () => [], round: 10 }) {
   // a label for an enum value (a bone's kind, a joint's class…) from ui.json, else the value itself
   const label = (key, v) => { const s = t(`${key}.${v}`); return s === `${key}.${v}` ? cap(v) : s; };
   // with no biological sex chosen, sex-specific text is still shown, tagged "female" / "male"
@@ -401,6 +402,83 @@ export function createPanel(graph, t, reading = []) {
     return h;
   }
 
+  // ------------------------------------------------------------ quiz (#/quiz; the round is st.quiz, run by main.js)
+  // Buttons carry data-quiz-* for main.js; data-quiz-focus marks what takes the focus after a re-render.
+  const QUIZ_KINDS = ['find', 'name', 'link'];
+  const nameOf = (id) => graph.node(id)?.name || id;
+  function quizView(st) {
+    const qz = st.quiz || { phase: 'setup' };
+    const topics = quiz.topics(st);
+    const topic = topics.find((x) => x.id === qz.topic) || topics[0];
+    if (qz.phase === 'ask' && qz.q) return quizAsk(qz, topic);
+    if (qz.phase === 'done') return quizDone(qz, topic);
+    let h = eyebrow([t.html('quiz.eyebrow')]);
+    h += `<h2 class="title">${t.html('quiz.title')}</h2>`;
+    h += `<p class="summary">${t.html('quiz.summary', { n: quiz.round })}</p>`;
+    if (!topics.length) return h + `<div class="note-card">${t.html('quiz.noTopics')}</div>`;
+    const radio = (x) => {
+      const on = x.id === topic.id;
+      return `<button type="button" role="radio" class="quiz-topic" data-quiz-topic="${esc(x.id)}" aria-checked="${on}" tabindex="${on ? 0 : -1}">`
+        + `<span>${esc(x.name)}</span>${x.best != null ? `<small>${t.html('quiz.best', { n: x.best, total: quiz.round })}</small>` : ''}</button>`;
+    };
+    h += section(t.html('quiz.topic'), `<div class="quiz-topics" role="radiogroup" aria-label="${t.html('quiz.topic')}">${topics.map(radio).join('')}</div>`);
+    const kinds = qz.kinds || QUIZ_KINDS;
+    h += section(t.html('quiz.kinds'), `<div class="quiz-kinds">${QUIZ_KINDS.map((k) => `<button type="button" class="quiz-kind" data-quiz-kind="${k}" aria-pressed="${kinds.includes(k)}"><span class="tick" aria-hidden="true"></span><span><b>${t.html(`quiz.kind.${k}`)}</b><small>${t.html(`quiz.kindNote.${k}`)}</small></span></button>`).join('')}</div>`);
+    h += `<div class="quiz-actions"><button type="button" class="quiz-go" data-quiz-start data-quiz-focus>${t.html('quiz.start')}</button></div>`;
+    h += `<p class="section-note quiz-foot">${t.html('quiz.private')}</p>`;
+    return h;
+  }
+  const quizHead = (qz, topic) => eyebrow([t.html('quiz.eyebrow'), esc(topic?.name), t.html('quiz.progress', { n: qz.n, total: quiz.round }), t.html('quiz.score', { n: qz.score })]);
+  function quizAsk(qz, topic) {
+    const { q, answered: a } = qz;
+    let h = quizHead(qz, topic);
+    if (q.kind === 'find') {
+      h += `<h2 class="title"><span class="quiz-verb">${t.html('quiz.find')}</span> ${esc(nameOf(q.id))}</h2>`;
+      if (!a) {
+        h += `<p class="summary quiz-hint">${t.html('quiz.findHint')}</p>`;
+        h += `<div class="quiz-actions"><button type="button" class="quiz-plain" data-quiz-show data-quiz-focus>${t.html('quiz.showMe')}</button></div>`;
+      }
+    } else {
+      h += q.kind === 'name' ? `<h2 class="title">${t.html('quiz.nameAsk')}</h2>`
+        : `<h2 class="title">${esc(nameOf(q.id))}</h2><p class="quiz-q">${t.html(`quiz.ask.${q.ask}`)}</p>`;
+      h += `<div class="quiz-options">${q.options.map((id, i) => {
+        const mark = !a ? '' : id === q.answer ? ' data-mark="right"' : id === a.picked ? ' data-mark="wrong"' : '';
+        return `<button type="button" class="quiz-opt" data-quiz-answer="${esc(id)}"${mark}${a ? ' disabled' : i === 0 ? ' data-quiz-focus' : ''}><span class="quiz-k" aria-hidden="true">${i + 1}</span><span>${esc(nameOf(id))}</span></button>`;
+      }).join('')}</div>`;
+    }
+    if (a) h += quizFeedback(qz);
+    h += `<div class="quiz-foot"><button type="button" class="quiz-stop" data-quiz-setup>${t.html('quiz.stop')}</button></div>`;
+    return h;
+  }
+  function quizFeedback(qz) {
+    const { q, answered: a } = qz;
+    const k = (id) => chip(id); // both sides: the page opens on the structure as a whole
+    let line = '';
+    if (q.kind === 'find') {
+      if (a.right && a.under) line = t.html('quiz.foundUnder', { name: nameOf(a.under) });
+      else if (!a.right && a.picked) line = t.html('quiz.youTapped', { name: nameOf(a.picked) });
+      else if (!a.right) line = t.html('quiz.hereItIs');
+    } else if (!a.right) line = t.html('quiz.itIs', { name: nameOf(q.answer) });
+    const more = q.kind === 'link' ? `${k(q.id)}${k(q.answer)}` : k(q.id);
+    const last = qz.n >= quiz.round;
+    return `<div class="quiz-fb" data-right="${a.right}"><p class="quiz-verdict">${t.html(a.right ? 'quiz.right' : 'quiz.wrong')}</p>`
+      + (line ? `<p>${line}</p>` : '')
+      + `<p class="section-note">${t.html('quiz.readMore')}</p><div class="chips">${more}</div></div>`
+      + `<div class="quiz-actions"><button type="button" class="quiz-go" data-quiz-next data-quiz-focus>${t.html(last ? 'quiz.finish' : 'quiz.next')}</button></div>`;
+  }
+  function quizDone(qz, topic) {
+    let h = eyebrow([t.html('quiz.eyebrow'), esc(topic?.name)]);
+    h += `<h2 class="title">${t.html('quiz.result', { n: qz.score, total: quiz.round })}</h2>`;
+    const tier = qz.score === quiz.round ? 'all' : qz.score >= quiz.round * 0.7 ? 'good' : 'more';
+    h += `<p class="summary">${t.html(`quiz.done.${tier}`)}${qz.newBest ? ` ${t.html('quiz.newBest')}` : ''}</p>`;
+    if (qz.best != null && qz.best > qz.score) h += `<p class="section-note quiz-best">${t.html('quiz.bestSoFar', { n: qz.best, total: quiz.round })}</p>`;
+    h += `<div class="quiz-actions"><button type="button" class="quiz-go" data-quiz-start data-quiz-focus>${t.html('quiz.again')}</button><button type="button" class="quiz-plain" data-quiz-setup>${t.html('quiz.otherTopic')}</button></div>`;
+    // the round again, to look up what was missed
+    const row = (x) => `<li data-right="${x.right}"><span class="quiz-mark" role="img" aria-label="${t.html(x.right ? 'quiz.right' : 'quiz.wrong')}"></span>${chip(x.id)}${x.answer && x.answer !== x.id ? `<span class="quiz-arrow" aria-hidden="true">→</span>${chip(x.answer)}` : ''}</li>`;
+    h += section(t.html('quiz.review'), `<ul class="quiz-review">${qz.log.filter((x) => graph.node(x.id)).map(row).join('')}</ul>`);
+    return h;
+  }
+
   const notFound = () => `<p class="eyebrow">${t.html('notFound.eyebrow')}</p><h2 class="title">${t.html('notFound.title')}</h2><p class="summary">${t.html('notFound.text')} <button class="chip" data-nav="">${t.html('notFound.back')}</button></p>`;
 
   return {
@@ -412,6 +490,7 @@ export function createPanel(graph, t, reading = []) {
       else if (r.view === 'group') body = groupView(r, st);
       else if (r.view === 'region') body = regionView(r, st);
       else if (r.view === 'hurt') body = hurtHome(st);
+      else if (r.view === 'quiz') body = quizView(st);
       else body = home(st);
       return `<div class="panel-inner">${body}</div>`;
     },
@@ -421,6 +500,7 @@ export function createPanel(graph, t, reading = []) {
       if (r.view === 'group') return graph.group(r.id)?.name;
       if (r.view === 'region') return graph.regions.get(r.id)?.name;
       if (r.view === 'hurt') return t('region.hurt');
+      if (r.view === 'quiz') return t('app.quiz');
       return null;
     },
   };

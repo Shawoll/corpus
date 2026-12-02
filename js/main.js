@@ -7,6 +7,7 @@ import { createPanel } from './panel.js';
 import { createSearch } from './search.js';
 import { buildBrowse } from './browse.js';
 import { forSex } from './sex.js';
+import { KINDS as QUIZ_KINDS, ROUND as QUIZ_ROUND, makeQuestion, candidates as quizCandidates, checkFind } from './quiz.js';
 import { createT, applyDom, loadLang, forLang, localizeManifest, pickLang, sourceFile } from './i18n.js';
 import * as Router from './router.js';
 import * as Offline from './offline.js';
@@ -109,7 +110,9 @@ async function boot() {
   const panelEl = $('#panel');
   const panelBody = $('#panel-body');
   const hint = $('#map-hint');
-  let panel = createPanel(graph, t, manifest.reading);
+  // the quiz's topics for the panel (quizTopics, further down)
+  const quizApi = { topics: (st) => quizTopics(st), round: QUIZ_ROUND };
+  let panel = createPanel(graph, t, manifest.reading, quizApi);
   let search = null, browse = null; // created further down; useSex() rebuilds them
 
   const viewById = new Map(views.map((v) => [v.id, v]));
@@ -131,6 +134,7 @@ async function boot() {
     probe: null,
     fromRegion: null,
     drawings: 0, // bumped when a style's drawings are mounted (ensureStyle)
+    quiz: null, // the quiz (#/quiz): { phase: setup | ask | done, topic, kinds, n, score, q, answered, used, log } (js/quiz.js)
   });
 
   const map = createMap({ svg, graph, onPick, onHover });
@@ -300,7 +304,7 @@ async function boot() {
   // swap the graph and everything built from it; the caller puts { sex } in its store patch
   function useSex(sx) {
     graph = graphFor(sx);
-    panel = createPanel(graph, t, manifest.reading);
+    panel = createPanel(graph, t, manifest.reading, quizApi);
     search?.setGraph(graph, t);
     if (browse) buildBrowse(browse, graph, t);
     prefs.set('sex', sx);
@@ -372,10 +376,16 @@ async function boot() {
     const opened = route.view === 'node' ? [route.id] : route.view === 'group' ? graph.groupIds(route.id) : [];
     if (opened.some((id) => prev.hidden.has(id))) patch.hidden = new Set([...prev.hidden].filter((id) => !opened.includes(id)));
     if (Router.isHurt(route) && !Router.isHurt(prev.route)) patch.visible = new Set(layers.map((l) => l.id));
+    // the quiz: its setup the first time, else the round where it was left (with the question's layers back on)
+    if (route.view === 'quiz') {
+      if (!prev.quiz) patch.quiz = quizSetup();
+      else if (prev.quiz.phase === 'ask') Object.assign(patch, quizLayers({ ...prev, ...patch }, prev.quiz.q, !!prev.quiz.answered));
+    }
     if (route.view !== 'region' || (prev.probe && prev.probe.rkey !== regionKey(route))) patch.probe = null;
     store.set(patch);
 
     if (route.view === 'home' || route.view === 'hurt') setSheet('peek');
+    else if (route.view === 'quiz' && store.get().quiz?.phase === 'ask') { quizFrame(store.get().quiz); zoomNext = inApp = false; return; }
     else if (sheet === 'peek') setSheet('half');
     if (zoomNext || !inApp) requestAnimationFrame(() => revealSelection());
     zoomNext = inApp = false;
@@ -408,6 +418,13 @@ async function boot() {
         graph.regionKeys(reg.id, reg.paired ? r.side : null).forEach((k) => rsel.add(k));
         graph.regionStructures(reg, reg.paired ? r.side : null).forEach((k) => rel.add(k));
       }
+    } else if (r.view === 'quiz' && st.quiz?.phase === 'ask') {
+      // the structure a question shows (name it, its connections), or, once answered, where the one to find is
+      const { q, answered: a } = st.quiz;
+      const all = (id, set) => graph.keysFor(id, null).forEach((k) => set.add(k));
+      if (q.kind === 'name') sel.add(q.key);
+      else if (q.kind === 'link') { all(q.id, sel); if (a) all(q.answer, rel); }
+      else if (a) { all(q.id, sel); if (!a.right && a.picked) all(a.picked, rel); }
     }
     for (const k of sel) rel.delete(k);
     // the keys of the structures taken off the map, except what is selected (that always shows)
@@ -436,6 +453,15 @@ async function boot() {
     hideHint();
     endShowcase();
     const st = store.get();
+    // in the quiz a tap answers a "find it" question, and does nothing else (the page stays on the question)
+    if (st.route.view === 'quiz') {
+      const qz = st.quiz;
+      if (qz?.phase === 'ask' && qz.q.kind === 'find' && !qz.answered && key) {
+        const under = is3d(st.view) ? model.probe(clientX, clientY) : map.probe(clientX, clientY);
+        quizAnswer(checkFind(graph, qz.q, key, under));
+      }
+      return;
+    }
     if (Router.isHurt(st.route)) {
       if (!rkey) return;
       // in 3D the spot is on the skin: everything along that line of sight, and the matching point of the 2D frame
@@ -454,6 +480,9 @@ async function boot() {
 
   function onHover(hit, x, y) {
     if (!hit) { tooltip.hidden = true; return; }
+    // a question on show: the label would give the answer away
+    const qz = store.get().quiz;
+    if (store.get().route.view === 'quiz' && qz?.phase === 'ask' && !qz.answered) { tooltip.hidden = true; return; }
     const hurt = Router.isHurt(store.get().route);
     let label = '', sub = '';
     if (hurt && hit.rkey) {
@@ -476,9 +505,9 @@ async function boot() {
 
   // ------------------------------------------------------------------ rendering
   function renderControls(st) {
-    const hurt = Router.isHurt(st.route);
+    const mode = Router.isHurt(st.route) ? 'hurt' : st.route.view === 'quiz' ? 'quiz' : 'explore';
     for (const b of document.querySelectorAll('.modes button')) {
-      const on = (b.dataset.mode === 'hurt') === hurt;
+      const on = b.dataset.mode === mode;
       b.setAttribute('aria-checked', String(on));
       b.tabIndex = on ? 0 : -1;
     }
@@ -540,7 +569,7 @@ async function boot() {
       model.resize();
       const h = highlights(st);
       model.render({
-        ...h, visible: st.visible, active: activeIn(st), sex: st.sex, joints: st.joints, hurt, regionOk: regionOkFor(graph),
+        ...h, visible: st.visible, active: activeIn(st), sex: st.sex, joints: st.joints && st.route.view !== 'quiz', hurt, regionOk: regionOkFor(graph),
         probe: st.route.view === 'region' && st.probe?.world ? st.probe.world : null,
       });
       setStatus(modelNote(st, h));
@@ -557,23 +586,29 @@ async function boot() {
       visible: st.visible,
       active: activeIn(st),
       hurt: Router.isHurt(st.route),
-      joints: st.joints,
+      joints: st.joints && st.route.view !== 'quiz', // the quiz asks about structures, not joint markers
       jointStyle: st.jointStyle,
       flip,
       sex: st.sex,
       probePoint: st.route.view === 'region' && st.probe ? st.probe.point : null,
     });
   }
+  let quizTop = false; // the next panel render starts at its top (a new quiz question)
   function renderPanel(st, top) {
     // the side switch re-renders the panel when it is used: keep the keyboard focus on it
     const inSwitch = !!document.activeElement?.closest?.('.side-switch') && panelBody.contains(document.activeElement);
+    // the quiz: a topic or kind button keeps the focus; any other quiz button hands it to the next step (data-quiz-focus)
+    const inPanel = panelBody.contains(document.activeElement);
+    const quizOwn = inPanel ? document.activeElement.closest('[data-quiz-topic],[data-quiz-kind]') : null;
+    const quizKeep = quizOwn && (quizOwn.dataset.quizTopic ? `[data-quiz-topic="${CSS.escape(quizOwn.dataset.quizTopic)}"]` : `[data-quiz-kind="${quizOwn.dataset.quizKind}"]`);
     panelBody.innerHTML = panel.render(st);
-    if (top) { panelBody.scrollTop = 0; panelEl.scrollTop = 0; }
+    if (top || quizTop) { panelBody.scrollTop = 0; panelEl.scrollTop = 0; quizTop = false; }
     if (inSwitch) panelBody.querySelector('.side-switch [role="radio"][aria-checked="true"]')?.focus({ preventScroll: true });
+    else if (st.route.view === 'quiz' && inPanel) panelBody.querySelector(quizKeep || '[data-quiz-focus]')?.focus({ preventScroll: true });
   }
   store.subscribe((st, prev) => {
     if (st.style !== prev.style || st.view !== prev.view) ensureShown(st);
-    if (st.route !== prev.route || st.probe !== prev.probe || st.mirror !== prev.mirror || st.fromRegion !== prev.fromRegion || st.visible !== prev.visible || st.view !== prev.view || st.sex !== prev.sex || st.lang !== prev.lang) renderPanel(st, st.route !== prev.route);
+    if (st.route !== prev.route || st.probe !== prev.probe || st.mirror !== prev.mirror || st.fromRegion !== prev.fromRegion || st.visible !== prev.visible || st.view !== prev.view || st.sex !== prev.sex || st.lang !== prev.lang || st.quiz !== prev.quiz) renderPanel(st, st.route !== prev.route);
     renderMap(st);
     renderControls(st);
   });
@@ -756,9 +791,10 @@ async function boot() {
 
   for (const b of document.querySelectorAll('.modes button')) {
     b.addEventListener('click', () => {
-      const hurt = b.dataset.mode === 'hurt';
-      if (hurt === Router.isHurt(store.get().route)) return;
-      navigate(hurt ? 'hurt' : '');
+      const { mode } = b.dataset;
+      const r = store.get().route;
+      if (mode === (Router.isHurt(r) ? 'hurt' : r.view === 'quiz' ? 'quiz' : 'explore')) return;
+      navigate(mode === 'hurt' ? 'hurt' : mode === 'quiz' ? 'quiz' : '');
     });
   }
   // zoom: the SVG's viewBox, or the 3D camera
@@ -841,7 +877,9 @@ async function boot() {
       + '</div></div>').join('')
       + (Offline.supported ? `<div class="setting offline"><span class="setting-label" id="set-offline">${escapeHtml(t('settings.offline'))}</span>`
         + '<p class="offline-note" id="offline-note" role="status" tabindex="-1"></p>'
-        + `<button type="button" class="offline-save" id="offline-save" aria-describedby="offline-note">${escapeHtml(t('settings.offline.save'))}</button></div>` : '');
+        + `<button type="button" class="offline-save" id="offline-save" aria-describedby="offline-note">${escapeHtml(t('settings.offline.save'))}</button></div>` : '')
+      // on small phones the Ko-fi button moves here from the header (css/app.css)
+      + `<div class="setting kofi-row"><span class="setting-label">${escapeHtml(t('settings.support'))}</span><a class="icon-btn kofi" href="${escapeHtml($('.topbar > .kofi').href)}" target="_blank" rel="noopener">${escapeHtml(t('app.kofi'))}</a></div>`;
     $('#offline-save')?.addEventListener('click', saveOffline);
     if (!settingsEl.hidden) { renderSettings(store.get()); renderOffline(); }
   }
@@ -950,6 +988,8 @@ async function boot() {
 
   // panel: navigation, range expansion, hover-to-highlight
   panelEl.addEventListener('click', (e) => {
+    const qb = e.target.closest('[data-quiz-topic],[data-quiz-kind],[data-quiz-start],[data-quiz-answer],[data-quiz-show],[data-quiz-next],[data-quiz-setup]');
+    if (qb) { quizClick(qb); return; }
     const exp = e.target.closest('[data-expand]');
     if (exp) {
       exp.hidden = true;
@@ -1029,6 +1069,11 @@ async function boot() {
     if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === '/') { e.preventDefault(); search.focus(); }
+    else if (/^[1-9]$/.test(e.key) && store.get().route.view === 'quiz') {
+      // the quiz: 1–4 pick an option
+      const b = panelBody.querySelectorAll('[data-quiz-answer]')[Number(e.key) - 1];
+      if (b && !b.disabled) { b.focus({ preventScroll: true }); b.click(); }
+    }
     else if (e.key === 'Escape') {
       if (!browse.hidden) { setBrowse(false); return; }
       const r = store.get().route;
@@ -1103,6 +1148,119 @@ async function boot() {
     const own = !applyingScene && (st.visible !== prev.visible || st.hidden !== prev.hidden || st.active !== prev.active);
     if (own || st.route.view !== 'home' || st.view !== prev.view || st.sex !== prev.sex) endShowcase();
     else if (st.lang !== prev.lang) renderShowcase();
+  });
+
+  // ------------------------------------------------------------------ quiz (#/quiz; questions from js/quiz.js)
+  // A round of QUIZ_ROUND questions on one topic (a layer, or all of them) drawn in the view on show. st.quiz holds
+  // it; each question turns on its own layer (and, once answered, the answer's) and frames what it shows. The chosen
+  // topic and kinds and the best score per topic stay on this device (corpus:quiz).
+  const QUIZ_ORDER = ['skeleton', 'muscles', 'organs', 'vessels', 'nerves', 'ligaments', 'lymphatics'];
+  const quizSaved = () => { const v = prefs.get('quiz', null); return v && typeof v === 'object' ? v : {}; };
+  function quizTopics(st) {
+    const here = layersIn(st.view);
+    const drawn = (keys) => drawnIn(keys, st.view);
+    // the skeleton first and the small layers last, as a reader would look for them
+    const rank = (id) => { const i = QUIZ_ORDER.indexOf(id); return i < 0 ? QUIZ_ORDER.length : i; };
+    const ok = manifest.layers.map((l) => l.id).filter((id) => here.includes(id) && quizCandidates(graph, id, drawn).length >= 4)
+      .sort((a, b) => rank(a) - rank(b));
+    const best = quizSaved().best || {};
+    const list = ok.map((id) => ({ id, name: nameIn('layers', id), layers: [id], best: best[id] ?? null }));
+    if (list.length > 1) list.unshift({ id: 'all', name: t('quiz.topic.all'), layers: ok, best: best.all ?? null });
+    return list;
+  }
+  const topicOf = (st, id) => { const list = quizTopics(st); return list.find((x) => x.id === id) || list[0] || null; };
+  function quizSetup(from = null) {
+    const saved = quizSaved();
+    const kinds = (from?.kinds || saved.kinds || []).filter((k) => QUIZ_KINDS.includes(k));
+    return { phase: 'setup', topic: from?.topic || saved.topic || 'all', kinds: kinds.length ? kinds : [...QUIZ_KINDS] };
+  }
+  // the layers a question needs on: its own, in focus, the skeleton behind it for orientation (a context layer is
+  // faded and can't be tapped), and once answered the answer's (a connection on another layer)
+  const QUIZ_CONTEXT = 'skeleton';
+  function quizLayers(st, q, answered) {
+    const here = layersIn(st.view);
+    const on = [q.layer, QUIZ_CONTEXT, ...(answered && q.answerLayer ? [q.answerLayer] : [])];
+    return { visible: new Set(on.filter((id) => here.includes(id))), active: q.layer, hidden: new Set() };
+  }
+  // bring a question into view: the whole body to find something in, else what it shows; on phones the sheet is low
+  // while the map is to be tapped
+  function quizFrame(qz) {
+    endShowcase();
+    const findOpen = qz.q.kind === 'find' && !qz.answered;
+    if (isMobile()) setSheet(findOpen ? 'peek' : 'half');
+    requestAnimationFrame(() => {
+      if (store.get().quiz !== qz) return;
+      if (findOpen) zoomHome(); else revealSelection();
+    });
+  }
+  function quizAsk(round) {
+    const st = store.get();
+    const topic = topicOf(st, round.topic);
+    const q = topic && makeQuestion(graph, { layers: topic.layers, kinds: round.kinds, drawn: (keys) => drawnIn(keys, st.view), used: round.used });
+    if (!q) { store.set({ quiz: quizSetup(round) }); return; }
+    const quiz = { ...round, phase: 'ask', q, answered: null, used: new Set(round.used).add(q.id) };
+    quizTop = true;
+    store.set({ quiz, ...quizLayers(st, q, false) });
+    quizFrame(quiz);
+  }
+  function quizStart() {
+    const st = store.get();
+    const setup = st.quiz?.phase === 'setup' ? st.quiz : quizSetup(st.quiz);
+    const topic = topicOf(st, setup.topic);
+    if (!topic) return;
+    prefs.set('quiz', { ...quizSaved(), topic: topic.id, kinds: setup.kinds });
+    quizAsk({ topic: topic.id, kinds: setup.kinds, n: 1, score: 0, used: new Set(), log: [] });
+  }
+  // res: { right, picked (the id chosen or tapped), under (found under another structure) }
+  function quizAnswer(res) {
+    const st = store.get();
+    const qz = st.quiz;
+    if (qz?.phase !== 'ask' || qz.answered) return;
+    const { q } = qz;
+    const quiz = { ...qz, answered: res, score: qz.score + (res.right ? 1 : 0), log: [...qz.log, { id: q.id, answer: q.kind === 'link' ? q.answer : null, right: res.right }] };
+    store.set({ quiz, ...quizLayers(st, q, true) });
+    quizFrame(quiz);
+  }
+  function quizNext() {
+    const qz = store.get().quiz;
+    if (qz?.phase !== 'ask' || !qz.answered) return;
+    if (qz.n < QUIZ_ROUND) { quizAsk({ ...qz, n: qz.n + 1 }); return; }
+    const saved = quizSaved();
+    const best = { ...(saved.best || {}) };
+    const before = best[qz.topic] ?? null;
+    if (before == null || qz.score > before) best[qz.topic] = qz.score;
+    prefs.set('quiz', { ...saved, best });
+    quizTop = true;
+    store.set({ quiz: { phase: 'done', topic: qz.topic, kinds: qz.kinds, score: qz.score, log: qz.log, best: best[qz.topic], newBest: before != null && qz.score > before } });
+    if (isMobile()) setSheet('half');
+  }
+  function quizClick(b) {
+    const st = store.get();
+    const qz = st.quiz;
+    const d = b.dataset;
+    if (d.quizTopic) store.set({ quiz: { ...quizSetup(qz), topic: d.quizTopic } });
+    else if (d.quizKind) {
+      const kinds = quizSetup(qz).kinds;
+      const next = kinds.includes(d.quizKind) ? kinds.filter((k) => k !== d.quizKind) : QUIZ_KINDS.filter((k) => k === d.quizKind || kinds.includes(k));
+      if (next.length) store.set({ quiz: { ...quizSetup(qz), kinds: next } });
+    } else if ('quizStart' in d) quizStart();
+    else if (d.quizAnswer) quizAnswer({ right: d.quizAnswer === qz?.q?.answer, picked: d.quizAnswer });
+    else if ('quizShow' in d) quizAnswer({ right: false, picked: null });
+    else if ('quizNext' in d) quizNext();
+    else if ('quizSetup' in d) { quizTop = true; store.set({ quiz: quizSetup(qz) }); }
+  }
+  // another view or biological sex: a question it no longer shows is replaced, one it still shows is framed again
+  store.subscribe((st, prev) => {
+    const qz = st.quiz;
+    if (st.route.view !== 'quiz' || qz?.phase !== 'ask' || (st.view === prev.view && st.sex === prev.sex)) return;
+    const { q } = qz;
+    const keys = graph.keysFor(q.id, null);
+    const gone = !keys.length || !drawnIn(keys, st.view) || !layersIn(st.view).includes(q.layer) || (q.options || []).some((id) => !graph.node(id));
+    queueMicrotask(() => {
+      if (store.get().quiz !== qz) return;
+      if (gone && !qz.answered) quizAsk({ ...qz, used: qz.used });
+      else if (!gone) { store.set(quizLayers(store.get(), q, !!qz.answered)); quizFrame(qz); }
+    });
   });
 
   // a saved non-default style: mount the current view's drawings before the first render, so they don't swap in later
