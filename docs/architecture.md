@@ -57,6 +57,8 @@ One graph is built per biological sex setting (Not set, Female, Male), from the 
 
 Routes live in the URL hash: `#/s/<id>[/<side>]` for a structure, `#/g/<group>`, `#/hurt` and `#/r/<region>[/<side>]`. Navigation always goes `Router.go()` → `hashchange` → `onRoute()` → `store.set()` → render. The store (`js/state.js`) compares fields by reference, so every change passes a new object.
 
+Besides the layers that are on (`visible`), the store holds `hidden`: the ids of single organs taken off the map with the checklist beside the Organs chip. Neither is saved. `highlights()` turns `hidden` into keys, leaving out what is selected, and both the map (class `hid`) and the 3D model hide them; probing ("Under this spot") still finds them, and opening a hidden structure brings it back. A visit with no address opens on a random `showcase` scene from the manifest (layers, organs moved aside and a framed part of the body, with a caption); opening anything, a layer or tick of the reader's own, another view or the reset button ends it.
+
 The view (Front, Back, 3D), drawing style, biological sex, language, theme, joints and mirror are preferences, saved in `localStorage` under `corpus:` keys and not part of the route. When a route's structure isn't drawn in the current view, or exists only for another sex, `onRoute()` switches to one where it is.
 
 ## Drawing it

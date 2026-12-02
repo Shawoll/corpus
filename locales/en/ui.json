@@ -27,8 +27,8 @@
   "app.bootFailedHelpHtml": "If you opened <code>index.html</code> straight from disk, serve the folder instead, for example with <code>python3 -m http.server</code>, then open <code>http://localhost:8000</code>.",
 
   "map.tapHurt": "Tap the area that hurts",
-  "map.hint": "Tap a bone · scroll or pinch to zoom · drag to pan",
-  "map.hint3d": "Tap a bone · drag to turn · scroll or pinch to zoom",
+  "map.hint": "Tap anything · scroll or pinch to zoom · drag to pan",
+  "map.hint3d": "Tap anything · drag to turn · scroll or pinch to zoom",
   "map.aria": "{view} view of the human body. Use search or Browse to reach every structure by keyboard.",
   "map.aria3d": "3D model of the human body: drag or use the arrow keys to turn it. Use search or Browse to reach every structure by keyboard.",
   "map.credit": "3D model:",
@@ -278,5 +278,32 @@
   "notFound.eyebrow": "Not found",
   "notFound.title": "Nothing here",
   "notFound.text": "That link doesn’t match anything on the map.",
-  "notFound.back": "Back to start"
+  "notFound.back": "Back to start",
+
+  "panel.reading": "Further reading",
+  "reading.note": "Free, trusted sources. Each link searches the site in a new tab.",
+  "reading.search": "Search {source} for “{query}” (opens in a new tab)",
+  "reading.english": "EN",
+  "layers.chooseOrgans": "Choose which organs show",
+  "layers.hiddenCount": {
+    "one": "{n} organ hidden",
+    "other": "{n} organs hidden"
+  },
+  "picker.title": "Organs on the map",
+  "picker.note": "Untick an organ to take it off the map. One you open always shows.",
+  "picker.showAll": "Show all",
+  "picker.hideAll": "Hide all",
+  "picker.back": "Layers",
+  "picker.close": "Close",
+  "picker.none": "No organs are drawn in this view.",
+  "showcase.eyebrow": "A look inside",
+  "showcase.heart": "The heart, lungs and great vessels",
+  "showcase.brain": "The brain and the cranial nerves",
+  "showcase.gut": "The digestive organs",
+  "showcase.arm": "Muscles, nerves and vessels of the forearm",
+  "showcase.leg": "The knee and lower leg: muscles, nerves and vessels",
+  "showcase.kidneys": "The kidneys, with the gut taken away",
+  "showcase.whole": "Whole body",
+  "showcase.another": "Another view",
+  "showcase.close": "Close"
 }

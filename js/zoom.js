@@ -145,8 +145,9 @@ export function createZoom(svg, { home = [-20, -12, 520, 1244], onChange = () =>
     pan(dx, dy) { const b = goal || vb; animateTo({ ...b, x: b.x + dx * b.w, y: b.y + dy * b.h }, 180); },
     // the figure was just flipped (Mirror, or front ↔ back): mirror the box about x = 240 so the same body part stays in frame
     mirrorX() { stop(); vb = { ...vb, x: 480 - vb.x - vb.w }; clamp(); apply(); },
-    // Bring a box (svg units) into view; zoom in on small targets, leave large visible ones alone.
-    reveal(b, { force = false, parts = null } = {}) {
+    // Bring a box (svg units) into view; zoom in on small targets, leave large visible ones alone (force: frame it
+    // anyway). pad: the room around it, as a multiple of its size.
+    reveal(b, { force = false, parts = null, pad = 2.6 } = {}) {
       // a paired structure whose instances are each tiny (both hands' carpals): zoom into the first one
       if (parts?.length > 1 && parts.every((p) => Math.max(p.w, p.h) * scale() < 46)) b = parts[0];
       if (!b) return;
@@ -161,8 +162,8 @@ export function createZoom(svg, { home = [-20, -12, 520, 1244], onChange = () =>
       const aspect = r.width / r.height;
       const fw = free.right - free.left, fh = free.bottom - free.top;
       // the viewBox height that fits the box (with room around it) into the free part of the map
-      let h = Math.max((b.h * 2.6 * r.height) / fh, ((b.w * 2.6) / aspect) * (r.width / fw), 210);
-      if (!inView && pxSize > 46) h = Math.max(h, Math.min(vb.h, home[3]));
+      let h = Math.max((b.h * pad * r.height) / fh, ((b.w * pad) / aspect) * (r.width / fw), 210);
+      if (!force && !inView && pxSize > 46) h = Math.max(h, Math.min(vb.h, home[3]));
       h = Math.min(h, home[3]);
       const w = h * aspect, s = r.height / h; // screen px per unit
       // the box's centre goes to the free area's centre

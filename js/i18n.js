@@ -132,6 +132,7 @@ export function mergeText(src, ov) {
     }
   }
   if (out.name !== src.name) out.nameEn = src.name;
+  if (out.title !== src.title) out.titleEn = src.title; // a cause's title (its "Further reading" search stays English)
   return out;
 }
 // the overlay entry of a data entry: "id#sex" for the entries that share an id (the female and male breast), else id

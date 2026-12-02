@@ -63,7 +63,7 @@ const read = async (p, as) => (as === 'json' ? json(p) : readFile(new URL(p, roo
 const models = await modelsFrom(manifest, read);
 const skin = await skinFrom(manifest, read);
 
-const all = checkAll({ raw, drawnTagged, regionShapes, variants, models, skin });
+const all = checkAll({ raw, manifest, drawnTagged, regionShapes, variants, models, skin });
 // languages (js/i18n.js): every one after the first (English, the source) against English
 const languages = manifest.languages || [];
 const enUi = languages[0]?.ui ? await json(languages[0].ui) : {};

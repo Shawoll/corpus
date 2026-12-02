@@ -20,8 +20,12 @@ const REGION_GROUPS = [
 // a list item is a string or { text, sex } (functions, red flags)
 const txt = (x) => (typeof x === 'string' ? x : x?.text ?? '');
 
-// t: js/i18n.js's createT() for the current language
-export function createPanel(graph, t) {
+// a small arrow after an outside link (it opens in a new tab)
+const EXT_ICON = '<svg class="ext-ico" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 1.5h5v5M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+// t: js/i18n.js's createT() for the current language; reading: the manifest's "reading" list (free outside sources
+// searched from a page: [{ id, name, url with {q}, lang: { <lang>: url }, on: [structure | group | region | issue] }])
+export function createPanel(graph, t, reading = []) {
   // a label for an enum value (a bone's kind, a joint's class…) from ui.json, else the value itself
   const label = (key, v) => { const s = t(`${key}.${v}`); return s === `${key}.${v}` ? cap(v) : s; };
   // with no biological sex chosen, sex-specific text is still shown, tagged "female" / "male"
@@ -86,9 +90,29 @@ export function createPanel(graph, t) {
     return `<div class="chips">${html}</div>`;
   }
 
+  // "Further reading": a search of each source for the English name (most sources are English only); a source with a
+  // site in the language on show (its "lang") gets that site and the name as shown. Outside English, the others are
+  // tagged EN.
+  function extLink(src, en, local, cls = 'ext') {
+    const own = t.lang !== 'en' ? src.lang?.[t.lang] : null;
+    const q = own ? local || en : en;
+    const href = (own || src.url).replace('{q}', encodeURIComponent(q));
+    const label = t('reading.search', { source: src.name, query: q });
+    const tag = t.lang !== 'en' && !own ? `<span class="ext-lang" lang="en">${t.html('reading.english')}</span>` : '';
+    return `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(label)}" title="${esc(label)}">${esc(src.name)}${tag}${EXT_ICON}</a>`;
+  }
+  const sourcesFor = (kind) => reading.filter((s) => s.on?.includes(kind) && s.url?.includes('{q}'));
+  function readingSection(kind, en, local) {
+    const srcs = sourcesFor(kind);
+    if (!srcs.length || !en) return '';
+    return section(t.html('panel.reading'), `<p class="section-note">${t.html('reading.note')}</p><div class="ext-links">${srcs.map((s) => extLink(s, en, local)).join('')}</div>`);
+  }
+  // after a condition's name (common issues, causes of pain): where to read about it
+  const issueLinks = (en, local) => sourcesFor('issue').map((s) => extLink(s, en, local, 'ext ext-mini')).join('');
+
   const section = (title, body, extra = '') => (body ? `<section class="section"><h3>${title}${extra}</h3>${body}</section>` : '');
   const facts = (list) => `<div class="facts">${list.filter((f) => f[1]).map(([k, v]) => `<div class="fact"><b>${esc(k)}</b>${esc(v)}</div>`).join('')}</div>`;
-  const issuesList = (issues) => `<ul class="issues">${issues.map((i) => `<li><strong>${esc(i.name)}${sexTag(i)}</strong><span>${esc(i.note)}</span></li>`).join('')}</ul>`;
+  const issuesList = (issues) => `<ul class="issues">${issues.map((i) => `<li><strong>${esc(i.name)}${sexTag(i)}${issueLinks(i.nameEn ?? i.name, i.name)}</strong><span>${esc(i.note)}</span></li>`).join('')}</ul>`;
   const disclaimer = () => `<p class="disclaimer">${esc(graph.regionsData.disclaimer || t('panel.disclaimerFallback'))} ${esc(graph.regionsData.emergency || '')}</p>`;
   const flagsCard = (title, list, emergency = true) => `<div class="flags"><h4>${esc(title)}</h4><ul>${list.map((f) => `<li>${esc(txt(f))}${sexTag(f)}</li>`).join('')}</ul>${emergency ? `<p class="emergency">${esc(graph.regionsData.emergency || '')}</p>` : ''}</div>`;
 
@@ -270,6 +294,7 @@ export function createPanel(graph, t) {
       const inh = graph.inheritedIssues(n);
       if (inh) h += section(t.html('panel.commonIssues'), issuesList(inh.issues), ` <span class="issues-from">· ${esc(inh.group.name)}</span>`);
     }
+    h += readingSection('structure', n.nameEn ?? n.name, n.name);
     h += disclaimer();
     return h;
   }
@@ -290,6 +315,7 @@ export function createPanel(graph, t) {
     }
     if (g.members.length) h += section(t.html('panel.inGroup'), chips(g.members, { typeLevel: true }), ` <span class="n">${g.members.length}</span>`);
     if (g.issues?.length) h += section(t.html('panel.commonIssues'), issuesList(g.issues));
+    h += readingSection('group', g.nameEn ?? g.name, g.name);
     h += disclaimer();
     return h;
   }
@@ -308,10 +334,12 @@ export function createPanel(graph, t) {
     h += section(t.html('region.inArea'), chips(graph.regionStructures(r, side), { side: ctxSide }));
     h += section(t.html('region.causes'), `<div class="causes">${r.causes.map((c) => {
       const rel = c.related?.length ? chips(graph.regionStructures({ structures: c.related, paired: r.paired, side: r.side }, side), { side: ctxSide }) : '';
-      return `<article class="cause"><div class="cause-head"><span class="cause-title">${esc(c.title)}${sexTag(c)}</span><span class="urg" data-u="${esc(c.urgency)}">${esc(label('urgency', c.urgency))}</span></div><p>${esc(c.signs)}</p>${rel}</article>`;
+      return `<article class="cause"><div class="cause-head"><span class="cause-title">${esc(c.title)}${sexTag(c)}${issueLinks(c.titleEn ?? c.title, c.title)}</span><span class="urg" data-u="${esc(c.urgency)}">${esc(label('urgency', c.urgency))}</span></div><p>${esc(c.signs)}</p>${rel}</article>`;
     }).join('')}</div>`);
     if (r.redFlags?.length) h += section(t.html('region.getHelp'), flagsCard(t('region.areaFlags'), r.redFlags));
     h += section(t.html('region.generalFlags'), flagsCard(t('region.callNow'), graph.regionsData.redFlags || [], false));
+    // the sources search for the pain, in English ("Knee pain")
+    h += readingSection('region', `${r.nameEn ?? r.name} pain`, r.name);
     h += disclaimer();
     return h;
   }

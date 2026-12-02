@@ -344,7 +344,7 @@ export function createModel3d({ canvas, bounds, info, onPick = () => {}, onHover
     moveTo(target.clone().add(dir.multiplyScalar(d)), target);
   }
 
-  // v: { sel, rel, rsel, visible, active, sex, joints, hurt, probe, regionOk } as map.render gets them: Sets of keys,
+  // v: { sel, rel, rsel, hidden, visible, active, sex, joints, hurt, probe, regionOk } as map.render gets them: Sets of keys,
   // region keys and layer ids; probe is the tapped spot ({x, y, z}); regionOk(rkey) says whether an area exists now
   function render(v) {
     const rselChanged = !state || state.rsel !== v.rsel || state.regionOk !== v.regionOk;
@@ -367,7 +367,7 @@ export function createModel3d({ canvas, bounds, info, onPick = () => {}, onHover
     if (v.probe) probeDot.position.set(v.probe.x, v.probe.y, v.probe.z);
     for (const m of meshes) {
       const k = m.userData.key;
-      m.visible = shownFor(m, v.sex);
+      m.visible = shownFor(m, v.sex) && !v.hidden?.has(k); // hidden: keys taken off the map (the organ checklist)
       // joint markers: with the joints on and the skeleton in focus, as in 2D (or when they're part of the selection)
       if (m.userData.joint) {
         m.visible = !v.hurt && (v.sel.has(k) || v.rel.has(k) || (!!v.joints && v.active === 'skeleton'));

@@ -6,6 +6,13 @@ The anatomy lives in `data/*.json`, one file per layer, plus `links.json`, `regi
 
 `data/manifest.json` lists the views (Front, Back, 3D), the drawing styles, the biological sex settings, the layers (each with its data file, its drawings per view and style, and its 3D model), the link types and the region files. The order of `layers` is the drawing order, bottom first.
 
+Two more lists shape the page rather than the anatomy:
+
+- `reading`: the free outside sources a page links to under "Further reading" (MSD Manual, MedlinePlus, Wikipedia, TeachMeAnatomy, Kenhub). Each has a search `url` with `{q}`, which becomes the English name, and an optional `lang` map of the same search in another language, which gets the name as shown there. Its `on` list says where it appears: `structure`, `group`, `region` (searched as "<area> pain") and `issue` (a small link after each common issue and cause of pain).
+- `showcase`: the scenes a first visit opens on, one at random. Each has `layers` to switch on, the `active` one, a `focus` (ids, `id:side` or `@group`) that the camera frames, and an optional `hidden` list of organs moved aside. Its caption is `showcase.<id>` in the ui strings.
+
+The data check makes sure every source has an https search URL and every scene's layers, focus and hidden ids exist.
+
 ## How structures connect
 
 - **Nodes** are structures: bones, joints, muscles, organs, vessels, nerves… A paired one exists twice, as `femur:right` and `femur:left`.

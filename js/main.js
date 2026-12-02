@@ -109,7 +109,7 @@ async function boot() {
   const panelEl = $('#panel');
   const panelBody = $('#panel-body');
   const hint = $('#map-hint');
-  let panel = createPanel(graph, t);
+  let panel = createPanel(graph, t, manifest.reading);
   let search = null, browse = null; // created further down; useSex() rebuilds them
 
   const viewById = new Map(views.map((v) => [v.id, v]));
@@ -124,6 +124,7 @@ async function boot() {
     lang, // the language on show (not part of the route)
     visible: new Set(manifest.layers.filter((l) => l.visible).map((l) => l.id)),
     active: [...manifest.layers].reverse().find((l) => l.visible)?.id,
+    hidden: new Set(), // structure ids taken off the map one by one (the organ checklist; not saved, like the layers)
     joints: prefs.get('joints', true),
     jointStyle: prefs.get('jointStyle', 'anatomy') === 'dots' ? 'dots' : 'anatomy', // realistic drawings: joints as anatomy or as dots
     mirror: prefs.get('mirror', false),
@@ -299,7 +300,7 @@ async function boot() {
   // swap the graph and everything built from it; the caller puts { sex } in its store patch
   function useSex(sx) {
     graph = graphFor(sx);
-    panel = createPanel(graph, t);
+    panel = createPanel(graph, t, manifest.reading);
     search?.setGraph(graph, t);
     if (browse) buildBrowse(browse, graph, t);
     prefs.set('sex', sx);
@@ -367,6 +368,9 @@ async function boot() {
       }
       patch.fromRegion = prev.route.view === 'region' ? prev.route : prev.route.view === 'node' ? prev.fromRegion : null;
     } else patch.fromRegion = null;
+    // a structure or group opened while taken off the map comes back on (its tick in the checklist too)
+    const opened = route.view === 'node' ? [route.id] : route.view === 'group' ? graph.groupIds(route.id) : [];
+    if (opened.some((id) => prev.hidden.has(id))) patch.hidden = new Set([...prev.hidden].filter((id) => !opened.includes(id)));
     if (Router.isHurt(route) && !Router.isHurt(prev.route)) patch.visible = new Set(layers.map((l) => l.id));
     if (route.view !== 'region' || (prev.probe && prev.probe.rkey !== regionKey(route))) patch.probe = null;
     store.set(patch);
@@ -406,7 +410,10 @@ async function boot() {
       }
     }
     for (const k of sel) rel.delete(k);
-    return { sel, rel, rsel };
+    // the keys of the structures taken off the map, except what is selected (that always shows)
+    const hidden = new Set();
+    for (const id of st.hidden) for (const k of graph.keysFor(id, null)) if (!sel.has(k)) hidden.add(k);
+    return { sel, rel, rsel, hidden };
   }
 
   function revealSelection() {
@@ -427,6 +434,7 @@ async function boot() {
   // ------------------------------------------------------------------ map events
   function onPick({ key, rkey, clientX, clientY, flat = null, world = null }) {
     hideHint();
+    endShowcase();
     const st = store.get();
     if (Router.isHurt(st.route)) {
       if (!rkey) return;
@@ -487,6 +495,20 @@ async function boot() {
       b.setAttribute('aria-pressed', String(state === 'active' || state === 'context'));
       b.title = state === 'na' ? (is3d(st.view) ? t('layers.not3d', { name }) : t('layers.notDrawn', { name, view: vname.toLowerCase() }))
         : t(state === 'off' ? 'layers.show' : state === 'context' ? 'layers.focus' : 'layers.hide', { name });
+    }
+    // the checklist's button beside the Organs chip: how many organs are off the map
+    const pt = $('#picker-toggle');
+    if (pt) {
+      const n = st.hidden.size;
+      pt.disabled = !here.includes(PICK_LAYER);
+      pt.dataset.some = String(n > 0);
+      pt.setAttribute('aria-expanded', String(pickerOpen));
+      const badge = pt.querySelector('.badge');
+      badge.hidden = !n;
+      badge.textContent = String(n);
+      pt.title = n ? `${t('layers.chooseOrgans')} · ${t('layers.hiddenCount', { n })}` : t('layers.chooseOrgans');
+      pt.setAttribute('aria-label', pt.title);
+      if (pt.disabled && pickerOpen) setPicker(false);
     }
     svg.setAttribute('aria-label', t('map.aria', { view: vname }));
     canvas.setAttribute('aria-label', t('map.aria3d'));
@@ -564,10 +586,16 @@ async function boot() {
   const layerList = $('#layer-list');
   const layerToggle = $('#layer-toggle');
   const chipIcon = (id) => `<span class="sw" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16">${LAYER_ICONS[id] || LAYER_ICONS.default}</svg></span>`;
+  // the Organs chip has a button beside it that opens the checklist of organs (renderPicker)
+  const PICK_LAYER = 'organs';
+  const PICK_ICON = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4h7.5M6 8h7.5M6 12h7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="m1.8 4 1 1 1.6-2M1.8 8l1 1 1.6-2M2.2 12h1.8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const buildLayerList = () => {
     layerList.innerHTML = [...man.layers].reverse()
-      .map((l) => `<button class="layer-chip" data-layer="${l.id}">${chipIcon(l.id)}<span class="name">${escapeHtml(l.name)}</span></button>`)
-      .join('') + `<button class="layer-chip" data-toggle="joints" title="${escapeHtml(t('layers.jointsTitle'))}">${chipIcon('joints')}<span class="name">${escapeHtml(t('layers.joints'))}</span></button>`;
+      .map((l) => {
+        const chip = `<button class="layer-chip" data-layer="${l.id}">${chipIcon(l.id)}<span class="name">${escapeHtml(l.name)}</span></button>`;
+        return l.id !== PICK_LAYER ? chip : `<div class="layer-row">${chip}<button type="button" class="layer-more" id="picker-toggle" aria-controls="organ-picker" aria-expanded="false">${PICK_ICON}<span class="badge" hidden></span></button></div>`;
+      })
+      .join('') +`<button class="layer-chip" data-toggle="joints" title="${escapeHtml(t('layers.jointsTitle'))}">${chipIcon('joints')}<span class="name">${escapeHtml(t('layers.joints'))}</span></button>`;
   };
   buildLayerList();
   const narrow = matchMedia('(max-width: 760px)'); // the phone layout (css/app.css)
@@ -582,6 +610,7 @@ async function boot() {
   }
   const setLayersOpen = (open, { refocus = false } = {}) => {
     layersOpen = open;
+    if (!open && pickerOpen) setPicker(false);
     renderLayerbar();
     if (refocus) layerToggle.focus();
   };
@@ -590,13 +619,124 @@ async function boot() {
     else { prefs.set('layersCollapsed', !prefs.get('layersCollapsed', false)); renderLayerbar(); }
   });
   narrow.addEventListener('change', () => setLayersOpen(false));
-  document.addEventListener('pointerdown', (e) => { if (layersOpen && !layerbar.contains(e.target)) setLayersOpen(false); });
-  layerbar.addEventListener('keydown', (e) => { if (e.key === 'Escape' && layersOpen) { e.stopPropagation(); setLayersOpen(false, { refocus: true }); } });
-  layerbar.addEventListener('focusout', (e) => { if (layersOpen && e.relatedTarget && !layerbar.contains(e.relatedTarget)) setLayersOpen(false); });
+  document.addEventListener('pointerdown', (e) => {
+    if (layerbar.contains(e.target)) return;
+    if (pickerOpen) setPicker(false);
+    if (layersOpen) setLayersOpen(false);
+  });
+  layerbar.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    // the checklist first (back to its button), then the phone menu
+    if (pickerOpen) { e.stopPropagation(); setPicker(false, { refocus: true }); }
+    else if (layersOpen) { e.stopPropagation(); setLayersOpen(false, { refocus: true }); }
+  });
+  layerbar.addEventListener('focusout', (e) => {
+    if (!e.relatedTarget || layerbar.contains(e.relatedTarget)) return;
+    if (pickerOpen) setPicker(false);
+    if (layersOpen) setLayersOpen(false);
+  });
   renderLayerbar();
+
+  // ------------------------------------------------------------------ organs on and off
+  // The checklist beside the Organs chip: a tick for each organ drawn in this view (or in the 3D model), grouped by
+  // body system, and a tick for each system (mixed when some of it is off). Unticked organs go into st.hidden (ids),
+  // which highlights() turns into keys for the map and the model. On phones it opens in place of the layer menu.
+  const pickerEl = $('#organ-picker');
+  let pickerOpen = false, pickerSig = '';
+  const drawnIn = (keys, v) => (is3d(v) ? keys.some(inModel) : map.viewsOf(keys).includes(v));
+  // [{ group, ids }]: the organs the checklist lists, by system, for the current biological sex and view
+  function pickable(st) {
+    const out = [];
+    for (const g of graph.groups.values()) {
+      if (g.layer !== PICK_LAYER) continue;
+      const ids = [...new Set(g.members)].filter((id) => {
+        const n = graph.node(id);
+        return n && !n.listOnly && drawnIn(graph.keysFor(id, null), st.view);
+      });
+      if (ids.length) out.push({ group: g, ids });
+    }
+    return out;
+  }
+  const CLOSE_ICON = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  function renderPicker(st) {
+    if (!pickerOpen) return;
+    const list = pickable(st);
+    // the list itself only changes with the sex, language or view; otherwise only the ticks are set again (the focus stays)
+    const sig = `${st.sex}|${st.lang}|${st.view}`;
+    if (sig !== pickerSig) {
+      pickerSig = sig;
+      const btn = (attr, key) => `<button type="button" ${attr}>${escapeHtml(t(key))}</button>`;
+      pickerEl.innerHTML = `<div class="picker-head"><button type="button" class="picker-back" data-pick-back><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>${escapeHtml(t('picker.back'))}</button>`
+        + `<h2 id="picker-title">${escapeHtml(t('picker.title'))}</h2>`
+        + `<button type="button" class="picker-x" data-pick-close aria-label="${escapeHtml(t('picker.close'))}" title="${escapeHtml(t('picker.close'))}">${CLOSE_ICON}</button></div>`
+        + `<p class="picker-note">${escapeHtml(t('picker.note'))}</p>`
+        + (!list.length ? `<p class="picker-note">${escapeHtml(t('picker.none'))}</p>`
+          : `<div class="picker-all">${btn('data-pick-all="show"', 'picker.showAll')}${btn('data-pick-all="hide"', 'picker.hideAll')}</div>`
+          + `<div class="picker-groups">${list.map(({ group, ids }) => `<fieldset class="picker-group">`
+            + `<legend><label><input type="checkbox" data-pick-group="${escapeHtml(group.id)}"><span>${escapeHtml(group.name)}</span></label></legend>`
+            + ids.map((id) => `<label data-keys="${escapeHtml(graph.keysFor(id, null).join(' '))}"><input type="checkbox" data-pick="${escapeHtml(id)}"><span>${escapeHtml(graph.node(id).name)}</span></label>`).join('')
+            + '</fieldset>').join('')}</div>`);
+    }
+    for (const box of pickerEl.querySelectorAll('[data-pick]')) box.checked = !st.hidden.has(box.dataset.pick);
+    for (const { group, ids } of list) {
+      const box = pickerEl.querySelector(`[data-pick-group="${CSS.escape(group.id)}"]`);
+      const off = ids.filter((id) => st.hidden.has(id)).length;
+      box.checked = off === 0;
+      box.indeterminate = off > 0 && off < ids.length;
+    }
+  }
+  function setPicker(open, { refocus = false } = {}) {
+    pickerOpen = open;
+    pickerEl.hidden = !open;
+    layerbar.dataset.picker = String(open);
+    $('#picker-toggle')?.setAttribute('aria-expanded', String(open));
+    if (open) {
+      pickerSig = '';
+      renderPicker(store.get());
+      pickerEl.querySelector('input')?.focus({ preventScroll: true });
+    } else {
+      map.setHover();
+      model?.setHover();
+      // after a frame: on phones the menu around the button was hidden until now, so it can't take the focus yet
+      if (refocus) requestAnimationFrame(() => $('#picker-toggle')?.focus());
+    }
+  }
+  // a new hidden set; showing an organ while its layer is off turns the layer on, in focus
+  function setHidden(next, showing) {
+    const st = store.get();
+    const patch = { hidden: next };
+    if (showing && !st.visible.has(PICK_LAYER)) { patch.visible = new Set([...st.visible, PICK_LAYER]); patch.active = PICK_LAYER; }
+    store.set(patch);
+  }
+  pickerEl.addEventListener('change', (e) => {
+    const box = e.target.closest('input[type="checkbox"]');
+    if (!box) return;
+    const st = store.get();
+    const ids = box.dataset.pick ? [box.dataset.pick] : pickable(st).find((x) => x.group.id === box.dataset.pickGroup)?.ids || [];
+    const next = new Set(st.hidden);
+    for (const id of ids) if (box.checked) next.delete(id); else next.add(id);
+    setHidden(next, box.checked);
+  });
+  pickerEl.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const st = store.get();
+    if (b.dataset.pickAll === 'show') setHidden(new Set(), true);
+    else if (b.dataset.pickAll === 'hide') setHidden(new Set([...st.hidden, ...pickable(st).flatMap((x) => x.ids)]), false);
+    else if (b.hasAttribute('data-pick-back')) setPicker(false, { refocus: true });
+    else if (b.hasAttribute('data-pick-close')) { setPicker(false, { refocus: !narrow.matches }); if (narrow.matches) setLayersOpen(false, { refocus: true }); }
+  });
+  // hovering or focusing an organ in the list shows it on the map
+  const pickHover = (el) => { const keys = el?.dataset.keys ? el.dataset.keys.split(' ') : []; map.setHover(keys); model?.setHover(keys); };
+  pickerEl.addEventListener('pointerover', (e) => pickHover(e.target.closest('[data-keys]')));
+  pickerEl.addEventListener('pointerleave', () => pickHover(null));
+  pickerEl.addEventListener('focusin', (e) => pickHover(e.target.closest('[data-keys]')));
+  store.subscribe((st, prev) => { if (pickerOpen && (st.hidden !== prev.hidden || st.sex !== prev.sex || st.lang !== prev.lang || st.view !== prev.view)) renderPicker(st); });
+
   layerList.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
+    if (b.id === 'picker-toggle') { setPicker(!pickerOpen); return; }
     const st = store.get();
     if (b.dataset.toggle === 'joints') { prefs.set('joints', !st.joints); store.set({ joints: !st.joints }); return; }
     const id = b.dataset.layer;
@@ -624,7 +764,7 @@ async function boot() {
   // zoom: the SVG's viewBox, or the 3D camera
   const zoomBy = (f) => { if (is3d(store.get().view)) model?.zoomBy(f); else zoom.zoomBy(f); };
   // reset: the whole body, upright (in 3D, still from the side it is seen from)
-  const zoomHome = () => { if (is3d(store.get().view)) model?.home(); else zoom.home(); };
+  const zoomHome = () => { endShowcase(); if (is3d(store.get().view)) model?.home(); else zoom.home(); };
   // move up or down the body: a fifth of the view at a time (in 3D along the screen's up, whatever the tilt)
   const moveBy = (d) => { hideHint(); if (is3d(store.get().view)) model?.pan(d); else zoom.pan(0, d); };
   $('#zoom-in').addEventListener('click', () => { hideHint(); zoomBy(0.7); });
@@ -904,10 +1044,76 @@ async function boot() {
     else if (e.key === 's' || e.key === 'S') cycleSex();
   });
 
+  // ------------------------------------------------------------------ showcase (the first screen)
+  // manifest.showcase lists scenes: { id, layers, active, focus: [id | id:side | @group], hidden: [id] }. A first
+  // screen gets one at random among those drawn in the view on show: those layers on, those organs moved aside, and
+  // the camera on the focus, with a caption (showcase.<id> in ui.json). Opening anything, or another view, ends it.
+  const showcaseEl = $('#showcase');
+  let scene = null, applyingScene = false;
+  const sceneKeys = (s) => (s.focus || []).flatMap((f) => {
+    if (f.startsWith('@')) return graph.groupKeys(f.slice(1));
+    const { id, side } = parseKey(f);
+    return graph.keysFor(id, side);
+  });
+  const scenesFor = (st) => (manifest.showcase || []).filter((s) => { const keys = sceneKeys(s); return keys.length && drawnIn(keys, st.view); });
+  function showScene(s) {
+    const st = store.get();
+    scene = s;
+    const here = layersIn(st.view);
+    const visible = new Set(s.layers.filter((id) => here.includes(id)));
+    if (!visible.size) visible.add(here[0]);
+    applyingScene = true;
+    store.set({ visible, active: s.active, hidden: new Set(s.hidden || []) });
+    applyingScene = false;
+    renderShowcase();
+    requestAnimationFrame(() => {
+      if (scene !== s) return;
+      const now = store.get();
+      const keys = sceneKeys(s);
+      if (is3d(now.view)) ensureModelLayers(now).then(() => { if (scene === s) model?.frame(keys, { insets: mapInsets(canvas) }); });
+      else zoom.reveal(map.bbox(keys), { force: true, pad: 1.5 });
+    });
+  }
+  function renderShowcase() {
+    showcaseEl.hidden = !scene;
+    if (!scene) { showcaseEl.replaceChildren(); return; }
+    const others = scenesFor(store.get()).length > 1;
+    showcaseEl.innerHTML = `<p class="sc-text"><span class="sc-eyebrow">${escapeHtml(t('showcase.eyebrow'))}</span><span class="sc-name">${escapeHtml(t(`showcase.${scene.id}`))}</span></p>`
+      + '<span class="sc-actions">'
+      + (others ? `<button type="button" data-sc="another"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.8 8a4.8 4.8 0 1 1-1.5-3.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M11.6 1.9v2.9H8.7" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>${escapeHtml(t('showcase.another'))}</button>` : '')
+      + `<button type="button" data-sc="whole">${escapeHtml(t('showcase.whole'))}</button>`
+      + `<button type="button" class="sc-x" data-sc="close" aria-label="${escapeHtml(t('showcase.close'))}" title="${escapeHtml(t('showcase.close'))}">${CLOSE_ICON}</button></span>`;
+  }
+  const endShowcase = () => { if (scene) { scene = null; renderShowcase(); } };
+  showcaseEl.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sc]');
+    if (!b) return;
+    if (b.dataset.sc === 'another') {
+      const list = scenesFor(store.get()).filter((s) => s !== scene);
+      if (list.length) showScene(list[Math.floor(Math.random() * list.length)]);
+      showcaseEl.querySelector('[data-sc="another"]')?.focus();
+    } else {
+      if (b.dataset.sc === 'whole') zoomHome();
+      endShowcase();
+    }
+  });
+  store.subscribe((st, prev) => {
+    if (!scene) return;
+    // the reader takes over: another page, view or sex, or layers and organs of their own
+    const own = !applyingScene && (st.visible !== prev.visible || st.hidden !== prev.hidden || st.active !== prev.active);
+    if (own || st.route.view !== 'home' || st.view !== prev.view || st.sex !== prev.sex) endShowcase();
+    else if (st.lang !== prev.lang) renderShowcase();
+  });
+
   // a saved non-default style: mount the current view's drawings before the first render, so they don't swap in later
   if (store.get().style !== styles[0].id) await ensureStyle(store.get().style, store.get().view);
   window.addEventListener('hashchange', onRoute);
   onRoute();
+  // a visit that starts on the home page, with no address, opens on a showcase scene
+  if (!location.hash.replace(/^#\/?/, '') && store.get().route.view === 'home') {
+    const list = scenesFor(store.get());
+    if (list.length) showScene(list[Math.floor(Math.random() * list.length)]);
+  }
   ensureShown(store.get());
   document.body.classList.add('ready');
   // offline use: start the service worker once the page has loaded, so it doesn't compete with the first paint
@@ -927,7 +1133,7 @@ async function boot() {
           manifest, raw: rawEn, lang: await getLang(L.id), enUi,
           source: await read(sourceFile(manifest, L.id), 'json').catch(() => null),
         })));
-        return m.validate({ raw: rawEn, map, models: await m.modelsFrom(manifest, read), skin: await m.skinFrom(manifest, read), langs });
+        return m.validate({ raw: rawEn, manifest, map, models: await m.modelsFrom(manifest, read), skin: await m.skinFrom(manifest, read), langs });
       });
   }
   // handy for poking around in the console; graph is the current sex's graph

@@ -63,6 +63,157 @@
       "data": "locales/sk/data"
     }
   ],
+  "reading": [
+    {
+      "id": "msd",
+      "name": "MSD Manual",
+      "url": "https://www.merckmanuals.com/home/searchresults?query={q}",
+      "on": [
+        "structure",
+        "group",
+        "region",
+        "issue"
+      ]
+    },
+    {
+      "id": "medlineplus",
+      "name": "MedlinePlus",
+      "url": "https://vsearch.nlm.nih.gov/vivisimo/cgi-bin/query-meta?v%3Aproject=medlineplus&v%3Asources=medlineplus-bundle&query={q}",
+      "on": [
+        "structure",
+        "group",
+        "region"
+      ]
+    },
+    {
+      "id": "wikipedia",
+      "name": "Wikipedia",
+      "url": "https://en.wikipedia.org/w/index.php?search={q}",
+      "lang": {
+        "sk": "https://sk.wikipedia.org/w/index.php?search={q}"
+      },
+      "on": [
+        "structure",
+        "group"
+      ]
+    },
+    {
+      "id": "teachmeanatomy",
+      "name": "TeachMeAnatomy",
+      "url": "https://teachmeanatomy.info/?s={q}",
+      "on": [
+        "structure"
+      ]
+    },
+    {
+      "id": "kenhub",
+      "name": "Kenhub",
+      "url": "https://www.kenhub.com/en/search?q={q}",
+      "on": [
+        "structure"
+      ]
+    }
+  ],
+  "showcase": [
+    {
+      "id": "heart",
+      "layers": [
+        "skeleton",
+        "organs",
+        "vessels"
+      ],
+      "active": "organs",
+      "focus": [
+        "heart",
+        "lung"
+      ]
+    },
+    {
+      "id": "brain",
+      "layers": [
+        "organs",
+        "vessels",
+        "nerves"
+      ],
+      "active": "nerves",
+      "focus": [
+        "brain",
+        "eye",
+        "optic-nerve",
+        "trigeminal-nerve",
+        "facial-nerve"
+      ]
+    },
+    {
+      "id": "gut",
+      "layers": [
+        "organs",
+        "vessels"
+      ],
+      "active": "organs",
+      "focus": [
+        "stomach",
+        "liver",
+        "small-intestine",
+        "large-intestine"
+      ]
+    },
+    {
+      "id": "arm",
+      "layers": [
+        "skeleton",
+        "muscles",
+        "vessels",
+        "nerves"
+      ],
+      "active": "muscles",
+      "focus": [
+        "radius:right",
+        "ulna:right",
+        "carpals:right"
+      ]
+    },
+    {
+      "id": "leg",
+      "layers": [
+        "skeleton",
+        "muscles",
+        "vessels",
+        "nerves"
+      ],
+      "active": "muscles",
+      "focus": [
+        "patella:left",
+        "tibia:left",
+        "fibula:left"
+      ]
+    },
+    {
+      "id": "kidneys",
+      "layers": [
+        "skeleton",
+        "organs",
+        "vessels"
+      ],
+      "active": "organs",
+      "focus": [
+        "kidney",
+        "ureter",
+        "bladder"
+      ],
+      "hidden": [
+        "stomach",
+        "liver",
+        "small-intestine",
+        "large-intestine",
+        "gallbladder",
+        "duodenum",
+        "pancreas",
+        "spleen",
+        "appendix"
+      ]
+    }
+  ],
   "viewBox": [
     0,
     0,

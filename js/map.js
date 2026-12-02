@@ -32,7 +32,8 @@ export function createMap({ svg, graph, onPick, onHover }) {
   const variants = []; // [{ layer, view, style, keys: Set, base: Set }] for the ?debug check
   let viewIds = [];
   const add = (m, k, v) => { if (!m.has(k)) m.set(k, new Set()); m.get(k).add(v); };
-  const shown = (e) => !e.closest('.layer.off, .layer.style-off, .view.off, .sex-off');
+  const shown = (e) => !e.closest('.layer.off, .layer.style-off, .view.off, .sex-off, .hid');
+  let hid = new Set(); // keys taken off the map one by one (render's v.hidden)
   let marked = [];
   let hovered = [];
   let jointStyle = 'anatomy'; // realistic joints: 'anatomy' hides their dots (`.jd`), 'dots' hides the anatomy (`.ja`)
@@ -60,6 +61,7 @@ export function createMap({ svg, graph, onPick, onHover }) {
         continue;
       }
       e.dataset.key = k;
+      if (hid.has(k)) e.classList.add('hid'); // a style mounted later: keep what is off the map off
       if (!index.has(k)) index.set(k, []);
       index.get(k).push(e);
       add(drawn.get(V), k, e.dataset.sex || '');
@@ -176,6 +178,13 @@ export function createMap({ svg, graph, onPick, onHover }) {
     // a style still loading for a view shows that view's default drawings meanwhile
     for (const { g, style, view } of styled) g.classList.toggle('style-off', style !== (hasStyle(v.style, view) ? v.style : defaultStyle));
     for (const e of sexed) e.classList.toggle('sex-off', e.dataset.sex !== v.sex);
+    // single structures taken off the map (the organ checklist): touch only the keys that changed
+    const nextHid = v.hidden || new Set();
+    for (const k of new Set([...hid, ...nextHid])) {
+      if (hid.has(k) === nextHid.has(k)) continue;
+      for (const e of index.get(k) || []) e.classList.toggle('hid', nextHid.has(k));
+    }
+    hid = new Set(nextHid);
     for (const [id, gs] of layerEls) {
       const on = v.visible.has(id);
       for (const g of gs) {

@@ -108,11 +108,11 @@ const SEX_LABEL = { none: 'not set', female: 'female', male: 'male' };
 // raw: { layers, links, linkTypes, regions } as loaded. Problems found for every sex are listed once; the others are
 // prefixed with the sex they occur in ("[male] …").
 // skin: { file, regions: [region key], listed: [region key] | null } the 3D skin's areas (see modelsFrom), or null
-export function checkAll({ raw, sexes = ['none', 'female', 'male'], drawnTagged, regionShapes, variants = [], models = [], skin = null }) {
+export function checkAll({ raw, manifest = null, sexes = ['none', 'female', 'male'], drawnTagged, regionShapes, variants = [], models = [], skin = null }) {
   const graphs = sexes.map((sex) => new Graph(forSex(raw, sex)));
   const runs = sexes.map((sex, i) => ({ sex, ...check({ graph: graphs[i], drawn: drawnForSex(drawnTagged, sex), regionShapes, variants, models, sex }) }));
   const everywhere = runs[0].problems.filter((p) => runs.every((r) => r.problems.includes(p)));
-  const problems = [...sexTagProblems(raw), ...everywhere];
+  const problems = [...sexTagProblems(raw), ...(manifest ? manifestProblems(manifest, graphs[0], drawnForSex(drawnTagged, sexes[0])) : []), ...everywhere];
   // the skin's areas come from the region drawings (tools/model3d/skin.py): each must be an area for some sex
   if (skin) {
     for (const rk of skin.regions) {
@@ -130,6 +130,42 @@ export function checkAll({ raw, sexes = ['none', 'female', 'male'], drawnTagged,
   const summary = `${problems.length} issue${problems.length === 1 ? '' : 's'} · ${st.bones} bones · structures ${per} · ${st.edges} connections · drawn keys: ${st.perView}`
     + (m3.length ? ` · in 3D: ${m3.join(' / ')}` : '');
   return { problems, summary };
+}
+
+// The manifest's "reading" (outside sources searched from a page) and "showcase" (first-screen scenes), against the
+// graph for the first sex setting (Not set: a scene must work whatever the sex) and the keys drawn per view.
+const READING_ON = new Set(['structure', 'group', 'region', 'issue']);
+function manifestProblems(manifest, graph, drawn) {
+  const out = [];
+  const layerIds = new Set(manifest.layers.map((l) => l.id));
+  for (const r of manifest.reading || []) {
+    const at = `manifest reading "${r.id || '?'}"`;
+    if (!r.id || !r.name) out.push(`${at}: needs an id and a name`);
+    for (const u of [r.url, ...Object.values(r.lang || {})]) if (!/^https:\/\/[^\s]*\{q\}/.test(u || '')) out.push(`${at}: url "${u}" must be https and hold {q}`);
+    for (const k of r.on || []) if (!READING_ON.has(k)) out.push(`${at}: unknown "on" value "${k}"`);
+    if (!r.on?.length) out.push(`${at}: "on" names no page`);
+  }
+  const seen = new Set();
+  for (const s of manifest.showcase || []) {
+    const at = `manifest showcase "${s.id || '?'}"`;
+    if (!s.id || seen.has(s.id)) out.push(`${at}: needs a unique id`);
+    seen.add(s.id);
+    for (const l of s.layers || []) if (!layerIds.has(l)) out.push(`${at}: unknown layer "${l}"`);
+    if (!s.layers?.includes(s.active)) out.push(`${at}: "active" must be one of its layers`);
+    const keys = [];
+    for (const f of s.focus || []) {
+      if (f.startsWith('@')) { if (!graph.group(f.slice(1))) out.push(`${at}: unknown group "${f}"`); else keys.push(...graph.groupKeys(f.slice(1))); continue; }
+      const { id, side } = parseKey(f);
+      const n = graph.node(id);
+      if (!n) out.push(`${at}: unknown focus "${f}"`);
+      else if (side && !n.paired) out.push(`${at}: "${f}" has a side but isn't paired`);
+      else keys.push(...graph.keysFor(id, side));
+    }
+    if (!keys.length) out.push(`${at}: no focus`);
+    else if (![...drawn.values()].some((ks) => keys.some((k) => ks.has(k)))) out.push(`${at}: its focus isn't drawn in any view`);
+    for (const id of s.hidden || []) if (!graph.node(id)) out.push(`${at}: unknown hidden "${id}"`);
+  }
+  return out;
 }
 
 // The nodes of a binary glTF (.glb): its JSON chunk follows the 12-byte header and the chunk's length and type.
@@ -164,8 +200,8 @@ export async function skinFrom(manifest, read) {
 }
 
 // langs: checkLang()'s results for the languages other than English
-export function validate({ raw, map, models = [], skin = null, langs = [] }) {
-  const all = checkAll({ raw, drawnTagged: map.drawnTagged(), regionShapes: map.regionsByView(), variants: map.variants(), models, skin });
+export function validate({ raw, manifest = null, map, models = [], skin = null, langs = [] }) {
+  const all = checkAll({ raw, manifest, drawnTagged: map.drawnTagged(), regionShapes: map.regionsByView(), variants: map.variants(), models, skin });
   const problems = [...all.problems, ...langs.flatMap((l) => l.problems)];
   const summary = [all.summary.replace(/^\d+ issues?/, `${problems.length} issue${problems.length === 1 ? '' : 's'}`), ...langs.map((l) => l.summary)].join(' · ');
   console.group(`[Corpus] data check: ${summary}`);

@@ -73,6 +73,7 @@
           <span class="name" data-i18n="layers.title">Layers</span>
         </button>
         <div id="layer-list" class="layer-list" role="group" aria-label="Layers" data-i18n-attr="aria-label:layers.title"></div>
+        <div id="organ-picker" class="picker" role="group" aria-labelledby="picker-title" hidden></div>
       </div>
       <p id="hurt-banner" class="hurt-banner" data-i18n="map.tapHurt" hidden>Tap the area that hurts</p>
 
@@ -105,7 +106,8 @@
           <button id="zoom-fit" title="Reset the view (0)" aria-label="Reset the view" data-i18n-attr="title:map.resetTitle; aria-label:map.reset" aria-keyshortcuts="0"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M4.4 1.9v2.9h2.9" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
       </div>
-      <p id="map-hint" class="map-hint">Tap a bone · scroll or pinch to zoom · drag to pan</p>
+      <div id="showcase" class="showcase" role="region" aria-live="polite" aria-label="A look inside" data-i18n-attr="aria-label:showcase.eyebrow" hidden></div>
+      <p id="map-hint" class="map-hint">Tap anything · scroll or pinch to zoom · drag to pan</p>
     </section>
 
     <aside id="panel" class="panel" data-sheet="peek" aria-label="Details" data-i18n-attr="aria-label:app.details">

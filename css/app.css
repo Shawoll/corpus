@@ -160,6 +160,72 @@ body { display: grid; grid-template-rows: auto 1fr; }
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 .layerbar[data-collapsed="true"] .layer-toggle { width: 36px; padding: 0; justify-content: center; }
+/* the Organs chip and, beside it, the button that opens the checklist of organs (with how many are off the map) */
+.layer-row { display: flex; align-items: center; gap: 4px; }
+.layer-row .layer-chip { flex: 1; }
+.layer-more {
+  position: relative; flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid var(--line-2); background: color-mix(in srgb, var(--paper-2) 88%, transparent);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: var(--ink-3);
+}
+.layer-more:hover { color: var(--ink); border-color: var(--ink-3); }
+.layer-more[aria-expanded="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.layer-more[data-some="true"] { color: var(--ink); border-color: var(--ink-3); }
+.layer-more:disabled { opacity: 0.45; cursor: not-allowed; }
+.layer-more .badge {
+  position: absolute; top: -5px; right: -6px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
+  background: var(--sel); color: #fff; font-size: 10px; font-weight: 600; line-height: 16px; text-align: center;
+}
+.layerbar[data-collapsed="true"] .layer-more { width: 24px; height: 24px; }
+.layerbar[data-collapsed="true"] .layer-row .layer-chip { flex: none; }
+
+/* the checklist of organs: a card beside the layer column (on phones, in place of the layer menu) */
+.picker {
+  position: absolute; top: 0; left: calc(100% + 10px); z-index: 7; width: 270px;
+  max-height: min(72vh, 620px); overflow: auto; overscroll-behavior: contain;
+  padding: 12px 14px 14px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--paper-2); box-shadow: var(--shadow);
+}
+.picker[hidden] { display: none; }
+.picker-head { display: flex; align-items: center; gap: 8px; }
+.picker-head h2 { flex: 1; font-family: var(--serif); font-size: 17px; font-weight: 600; }
+.picker-back { display: none; align-items: center; gap: 3px; font-size: 13px; color: var(--ink-2); padding: 4px 6px 4px 0; }
+.picker-x { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: var(--ink-3); }
+.picker-x:hover { color: var(--ink); background: var(--paper-3); }
+.picker-note { margin: 4px 0 10px; font-size: 12.5px; line-height: 1.45; color: var(--ink-3); }
+.picker-all { display: flex; gap: 6px; margin-bottom: 6px; }
+.picker-all button {
+  padding: 4px 11px; border: 1px solid var(--line-2); border-radius: 999px; font-size: 12.5px; color: var(--ink-2);
+}
+.picker-all button:hover { color: var(--ink); border-color: var(--ink-3); }
+.picker-group { border: 0; padding: 8px 0 4px; border-top: 1px solid var(--line); margin-top: 6px; display: grid; }
+.picker-group legend { padding: 0; float: left; width: 100%; } /* float: the legend sits in the grid like a row */
+.picker-group legend label { font-weight: 600; color: var(--ink); }
+.picker-group label {
+  display: flex; align-items: center; gap: 8px; padding: 4px 2px; font-size: 13.5px; color: var(--ink-2); cursor: pointer;
+  border-radius: 6px;
+}
+.picker-group label:hover { background: var(--paper-3); color: var(--ink); }
+.picker-group > label { padding-left: 22px; }
+.picker-group input { flex: none; width: 15px; height: 15px; margin: 0; accent-color: var(--ink); }
+
+/* the showcase's caption: what the first screen shows, another scene, the whole body */
+.showcase {
+  position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 5; max-width: min(560px, calc(100% - 340px));
+  display: flex; align-items: center; gap: 12px; padding: 7px 8px 7px 16px; border-radius: 999px;
+  border: 1px solid var(--line-2); background: color-mix(in srgb, var(--paper-2) 92%, transparent); box-shadow: var(--shadow);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.showcase[hidden] { display: none; }
+.sc-text { display: grid; min-width: 0; line-height: 1.25; }
+.sc-eyebrow { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.sc-name { font-family: var(--serif); font-size: 15px; font-weight: 600; color: var(--ink); }
+.sc-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+.sc-actions button {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border: 1px solid var(--line-2); border-radius: 999px;
+  font-size: 12.5px; color: var(--ink-2); white-space: nowrap;
+}
+.sc-actions button:hover { color: var(--ink); border-color: var(--ink-3); }
+.sc-actions .sc-x { padding: 0; width: 28px; height: 28px; justify-content: center; border-color: transparent; color: var(--ink-3); }
 
 .side-label {
   position: absolute; top: 44%; z-index: 4; width: 64px;
@@ -170,8 +236,8 @@ body { display: grid; grid-template-rows: auto 1fr; }
 .side-label small { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.3; }
 .side-label.l { left: 10px; }
 /* clear of the layer column beside it: past the names, or past the icons when collapsed */
-.layerbar ~ .side-label.l { left: 156px; }
-.layerbar[data-collapsed="true"] ~ .side-label.l { left: 60px; }
+.layerbar ~ .side-label.l { left: 190px; }
+.layerbar[data-collapsed="true"] ~ .side-label.l { left: 88px; }
 .side-label.r { right: 10px; }
 
 .map-controls {
@@ -296,6 +362,17 @@ body { display: grid; grid-template-rows: auto 1fr; }
 /* "female" / "male" tag on sex-specific text while no biological sex is chosen */
 .sex-tag { display: inline-block; margin-left: 6px; padding: 0 7px; border: 1px solid var(--line-2); border-radius: 999px; font-family: var(--sans); font-size: 11px; font-weight: 500; line-height: 17px; letter-spacing: 0.02em; color: var(--ink-3); vertical-align: 1px; white-space: nowrap; }
 .chip-range { border-style: dashed; }
+/* "Further reading": plain underlined links to outside sources (a new tab), and the small one after a condition */
+.ext-links { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.ext {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--ink-2);
+  text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px;
+}
+.ext:hover, .ext:focus-visible { color: var(--ink); text-decoration-color: currentColor; }
+.ext .ext-ico { flex: none; color: var(--ink-3); }
+.ext-lang { font-size: 10px; letter-spacing: 0.04em; color: var(--ink-3); border: 1px solid var(--line-2); border-radius: 4px; padding: 0 3px; line-height: 14px; text-decoration: none; }
+.ext-mini { margin-left: 8px; font-family: var(--sans); font-size: 12px; font-weight: 400; color: var(--ink-3); vertical-align: 1px; white-space: nowrap; }
+.issues .ext-mini { font-size: 12px; color: var(--ink-3); }
 .chip .jdot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 
 .conn { list-style: none; }
@@ -597,6 +674,7 @@ body { display: grid; grid-template-rows: auto 1fr; }
 #map .layer.context .s :is(.sh, .hl, .f, .gl) { opacity: 0.3; }
 #map .layer.context .s:is(.is-sel, .is-rel) :is(.sh, .hl, .f, .gl) { opacity: 0.85; }
 #map .layer.off { display: none; }
+#map .hid { display: none; } /* a structure taken off the map (the organ checklist); probing still finds it */
 #map .view.off { display: none; } /* stays hidden while probing, so "Under this spot" only lists the current view */
 
 /* selection outline overlay (also reveals structures hidden behind others) */
@@ -709,6 +787,22 @@ body { display: grid; grid-template-rows: auto 1fr; }
   }
   .layerbar[data-collapsed="true"] .layer-chip .name { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .layer-chip .sw { width: 24px; height: 24px; }
+  .layer-more, .layerbar[data-collapsed="true"] .layer-more { width: 36px; height: 36px; border-color: transparent; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .layerbar[data-collapsed="true"] .layer-row .layer-chip { flex: 1; }
+  /* the checklist takes the menu's place, with a way back to it */
+  .layerbar[data-picker="true"] .layer-list { display: none; }
+  .picker { top: 42px; left: 0; width: min(310px, calc(100vw - 20px)); max-height: calc(100vh - var(--above-sheet) - 130px); }
+  @supports (height: 1dvh) { .picker { max-height: calc(100dvh - var(--above-sheet) - 130px); } }
+  .picker-back { display: inline-flex; }
+  .picker-head h2 { font-size: 16px; }
+  .picker-group label { padding: 7px 2px; }
+  .picker-group > label { padding-left: 22px; }
+  /* the showcase's caption: bottom left above the sheet (clear of the zoom buttons and the 3D credit) */
+  .showcase {
+    top: auto; bottom: calc(var(--above-sheet) + 32px); left: 12px; transform: none; max-width: calc(100% - 84px);
+    flex-wrap: wrap; gap: 6px 10px; padding: 8px 8px 8px 12px; border-radius: 14px; transition: bottom 0.3s var(--ease);
+  }
+  .sc-name { font-size: 14px; }
   /* R / L at the top, either side of the head: clear of the layer column (left) and the zoom buttons (right) */
   .side-label { top: 12px; width: 28px; }
   .side-label small { display: none; }
@@ -736,7 +830,7 @@ body { display: grid; grid-template-rows: auto 1fr; }
 }
 
 /* probe: make every layer hit-testable for an instant (no paint happens in between) */
-#map.probing .layer.off { display: inline !important; opacity: 0 !important; }
+#map.probing .layer.off, #map.probing .hid { display: inline !important; opacity: 0 !important; }
 #map.probing .layer, #map.probing .layer .s { pointer-events: visiblePainted !important; }
 #map.probing .regions-layer, #map.probing .regions-layer *, #map.probing .jm { pointer-events: none !important; }
 /* the drawing style that isn't shown stays hidden, even while probing ("Under this spot" lists each structure once) */
