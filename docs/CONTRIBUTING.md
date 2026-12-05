@@ -34,4 +34,4 @@ The page is served through a service worker that fetches from the network first 
 - Every data value in the panel's HTML goes through `esc()`.
 - The store compares fields by reference: always pass new objects (`new Set(prev.visible)`), never mutate state in place.
 - Navigation always goes through the hash: `Router.go()` → `hashchange` → `onRoute()` → `store.set()` → render.
-- Keep the light and dark tokens in `css/base.css` in step: dark tokens are defined twice (the media query and `[data-theme="dark"]`).
+- Keep the light and dark tokens in `css/base.css` in step: dark tokens are defined twice (the media query and `[data-theme="dark"]`), and the state, joint, urgency and lymph tokens have a colour-blind version in three more blocks (`[data-vision="cb"]`).

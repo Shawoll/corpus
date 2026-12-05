@@ -197,12 +197,17 @@ These belong to the drawing, never to the interface.
 ### Urgency
 - **Self-care Moss** (`--u-self`), **See-a-doctor Amber** (`--u-doctor`) and **Urgent Vermilion** (`--u-urgent`). Self-care and doctor appear as outlined badges, and urgent is the only solid badge.
 
+### Colour-blind palette
+The cog's **Colours** row (Standard / Colour-blind safe, saved as `corpus:vision`) sets `data-vision="cb"` on `<html>`. That swaps in an Okabe–Ito based palette for the colours that carry meaning, and only those. The two voices become **Signal Orange** (`--sel` #b84a00, night #ff9f4a) and **Signal Blue** (`--rel` and `--focus` #0068a8, night #56b4e9), with the same meanings. The joint classes become blue, amber and grey. The urgency scale becomes blue, dark amber and a reddish purple for urgent. Lymphatics become a bluish green that differs from the yellow nerves in lightness. Tissue pigments stay. In the night version the text on a filled state colour turns dark (`--on-state`), because white on those light colours is too faint. The 3D view re-reads the tokens when the attribute changes.
+
+Meaning never rests on colour alone, in either palette. The selection is outlined solid and its connections dashed (the overlay, and joint capsules). Answered quiz options show ✓ or ✕. Urgency is always named in words, and urgent is the only solid badge.
+
 ### Named Rules
 **The Two Voices Rule.** Only vermilion and verdigris carry state: vermilion is what you chose, verdigris is what it connects to. No third accent, and never swap their meanings. If a new feature needs a state colour, it has to fit one of these two meanings.
 
 **The Body Carries the Colour Rule.** Tissue pigments live only in the drawing. Controls, panels and text never borrow bone, muscle, artery or organ colours, except as legend swatches that explain the drawing.
 
-**The Paired Theme Rule.** Every token change is made in three places: the light `:root`, the `prefers-color-scheme` dark block and the `[data-theme="dark"]` block.
+**The Paired Theme Rule.** Every token change is made in three places: the light `:root`, the `prefers-color-scheme` dark block and the `[data-theme="dark"]` block. A state, joint, urgency or lymph token also has three colour-blind blocks (`[data-vision="cb"]`, light and both darks) to keep in step.
 
 ## Typography
 

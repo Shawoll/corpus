@@ -52,6 +52,7 @@
   --rel-fill: #bfe1df;
   --rel-soft: rgba(31, 122, 128, 0.1);
   --hover-fill: #fff3d6;
+  --on-state: #fff; /* text on a filled state or urgency colour */
 
   /* joint classes */
   --j-synovial: #1f7a80;
@@ -217,16 +218,6 @@
     --muscle-fibre: rgba(255, 220, 210, 0.22);
     --tendon: #9d9380;
     --tendon-line: #574e40;
-  --artery: #d9534f;
-  --artery-line: #5a1513;
-  --vein: #6d8fd6;
-  --vein-line: #1c2c52;
-  --nerve: #f0cf5a;
-  --nerve-line: #6b5210;
-  --lymph: #8fc46e;
-  --lymph-line: #20391a;
-  --ligament: #a89a74;
-  --ligament-line: #2e2717;
     --artery: #d9534f;
     --artery-line: #5a1513;
     --vein: #6d8fd6;
@@ -323,7 +314,92 @@
   --muscle-fibre: rgba(255, 220, 210, 0.22);
   --tendon: #9d9380;
   --tendon-line: #574e40;
+  --artery: #d9534f;
+  --artery-line: #5a1513;
+  --vein: #6d8fd6;
+  --vein-line: #1c2c52;
+  --nerve: #f0cf5a;
+  --nerve-line: #6b5210;
+  --lymph: #8fc46e;
+  --lymph-line: #20391a;
+  --ligament: #a89a74;
+  --ligament-line: #2e2717;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* Colour-blind safe palette (cog › Colours, data-vision="cb" on <html>; Okabe–Ito based).
+   Only the colours that carry meaning change: selection orange and connections blue in
+   place of vermilion and verdigris, the joint classes, the urgency scale and lymphatics
+   (apart from the yellow nerves). Tissue pigments stay. Light first; the two dark blocks
+   are more specific, so dark still wins over light. Keep all three in step. */
+:root[data-vision="cb"] {
+  --focus: #0068a8;
+  --sel: #b84a00;
+  --sel-fill: #f6c39a;
+  --sel-soft: rgba(184, 74, 0, 0.1);
+  --rel: #0068a8;
+  --rel-fill: #b9d7ef;
+  --rel-soft: rgba(0, 104, 168, 0.1);
+  --j-synovial: #0068a8;
+  --j-cartilaginous: #d18f00;
+  --j-fibrous: #6f6456;
+  --u-self: #0068a8;
+  --u-doctor: #8a5f00;
+  --u-urgent: #9c1d5a;
+  --rg-fill: rgba(184, 74, 0, 0.05);
+  --rg-line: rgba(184, 74, 0, 0.45);
+  --rg-hover: rgba(184, 74, 0, 0.16);
+  --rg-sel: rgba(184, 74, 0, 0.28);
+  --lymph: #2a9d6e;
+  --lymph-line: #14513a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-vision="cb"]:not([data-theme="light"]) {
+    --focus: #56b4e9;
+    --sel: #ff9f4a;
+    --sel-fill: #ffbf85;
+    --sel-soft: rgba(255, 159, 74, 0.14);
+    --rel: #56b4e9;
+    --rel-fill: #8ccbef;
+    --rel-soft: rgba(86, 180, 233, 0.14);
+    --on-state: #121417;
+    --j-synovial: #56b4e9;
+    --j-cartilaginous: #e69f00;
+    --j-fibrous: #8f857a;
+    --u-self: #56b4e9;
+    --u-doctor: #e6b84a;
+    --u-urgent: #e76fa8;
+    --rg-fill: rgba(255, 159, 74, 0.06);
+    --rg-line: rgba(255, 159, 74, 0.5);
+    --rg-hover: rgba(255, 159, 74, 0.2);
+    --rg-sel: rgba(255, 159, 74, 0.32);
+    --lymph: #3fbf95;
+    --lymph-line: #0f3a2c;
+  }
+}
+
+:root[data-vision="cb"][data-theme="dark"] {
+  --focus: #56b4e9;
+  --sel: #ff9f4a;
+  --sel-fill: #ffbf85;
+  --sel-soft: rgba(255, 159, 74, 0.14);
+  --rel: #56b4e9;
+  --rel-fill: #8ccbef;
+  --rel-soft: rgba(86, 180, 233, 0.14);
+  --on-state: #121417;
+  --j-synovial: #56b4e9;
+  --j-cartilaginous: #e69f00;
+  --j-fibrous: #8f857a;
+  --u-self: #56b4e9;
+  --u-doctor: #e6b84a;
+  --u-urgent: #e76fa8;
+  --rg-fill: rgba(255, 159, 74, 0.06);
+  --rg-line: rgba(255, 159, 74, 0.5);
+  --rg-hover: rgba(255, 159, 74, 0.2);
+  --rg-sel: rgba(255, 159, 74, 0.32);
+  --lymph: #3fbf95;
+  --lymph-line: #0f3a2c;
 }
 
 *,

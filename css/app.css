@@ -50,7 +50,7 @@ body { display: grid; grid-template-rows: auto 1fr; }
 .seg button:hover { color: var(--ink); }
 .seg button[aria-pressed="true"], .seg button[aria-checked="true"] { background: var(--ink); color: var(--paper); }
 .seg button:focus-visible { border-radius: 999px; }
-.modes button[data-mode="hurt"][aria-checked="true"] { background: var(--sel); color: #fff; }
+.modes button[data-mode="hurt"][aria-checked="true"] { background: var(--sel); color: var(--on-state); }
 .modes .short { display: none; }
 
 .icon-btn {
@@ -181,7 +181,7 @@ body { display: grid; grid-template-rows: auto 1fr; }
 .layer-more:disabled { opacity: 0.45; cursor: not-allowed; }
 .layer-more .badge {
   position: absolute; top: -5px; right: -6px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
-  background: var(--sel); color: #fff; font-size: 10px; font-weight: 600; line-height: 16px; text-align: center;
+  background: var(--sel); color: var(--on-state); font-size: 10px; font-weight: 600; line-height: 16px; text-align: center;
 }
 .layerbar[data-collapsed="true"] .layer-more { width: 24px; height: 24px; }
 .layerbar[data-collapsed="true"] .layer-row .layer-chip { flex: none; }
@@ -271,7 +271,7 @@ body { display: grid; grid-template-rows: auto 1fr; }
 .map-hint.gone { opacity: 0; pointer-events: none; }
 .hurt-banner {
   position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 6;
-  background: var(--sel); color: #fff; font-size: 13px; padding: 7px 14px; border-radius: 999px;
+  background: var(--sel); color: var(--on-state); font-size: 13px; padding: 7px 14px; border-radius: 999px;
   box-shadow: var(--shadow); white-space: nowrap;
 }
 
@@ -429,7 +429,7 @@ body { display: grid; grid-template-rows: auto 1fr; }
 }
 .urg[data-u="self-care"] { color: var(--u-self); }
 .urg[data-u="doctor"] { color: var(--u-doctor); }
-.urg[data-u="urgent"] { color: #fff; background: var(--u-urgent); border-color: var(--u-urgent); }
+.urg[data-u="urgent"] { color: var(--on-state); background: var(--u-urgent); border-color: var(--u-urgent); }
 .legend-urg { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12.5px; color: var(--ink-2); align-items: center; }
 
 .flags {
@@ -664,7 +664,7 @@ body { display: grid; grid-template-rows: auto 1fr; }
 #map .jm.ja:is(:hover, .is-hover, .is-sel, .is-rel) { transform: none; animation: none; }
 #map .jm.ja.is-sel .cap { fill: color-mix(in srgb, var(--sel) 16%, transparent); stroke: var(--sel); stroke-dasharray: none; stroke-width: 1.6; }
 #map .jm.ja.is-sel .js { fill: color-mix(in srgb, var(--sel) 75%, transparent); stroke: var(--sel); opacity: 1; }
-#map .jm.ja.is-rel .cap { fill: color-mix(in srgb, var(--rel) 14%, transparent); stroke: var(--rel); stroke-dasharray: none; }
+#map .jm.ja.is-rel .cap { fill: color-mix(in srgb, var(--rel) 14%, transparent); stroke: var(--rel); } /* stays dashed: solid is the selection */
 #map .jm.ja.su.is-rel .js { fill: var(--rel); opacity: 1; }
 @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.45); } }
 
@@ -760,9 +760,13 @@ body { display: grid; grid-template-rows: auto 1fr; }
   border: 1px solid var(--line-2); font-size: 12px; color: var(--ink-3);
 }
 .quiz-opt[data-mark="right"] { border-color: var(--u-self); background: color-mix(in srgb, var(--u-self) 12%, transparent); color: var(--ink); }
-.quiz-opt[data-mark="right"] .quiz-k { background: var(--u-self); border-color: var(--u-self); color: #fff; }
+.quiz-opt[data-mark="right"] .quiz-k { background: var(--u-self); border-color: var(--u-self); color: var(--on-state); }
 .quiz-opt[data-mark="wrong"] { border-color: var(--sel); background: var(--sel-soft); color: var(--ink); }
-.quiz-opt[data-mark="wrong"] .quiz-k { background: var(--sel); border-color: var(--sel); color: #fff; }
+.quiz-opt[data-mark="wrong"] .quiz-k { background: var(--sel); border-color: var(--sel); color: var(--on-state); }
+/* answered: a tick or a cross in place of the number, so right and wrong don't rest on colour alone */
+.quiz-opt[data-mark] .quiz-k { font-size: 0; }
+.quiz-opt[data-mark] .quiz-k::after { content: "✓"; font-size: 12px; font-weight: 700; }
+.quiz-opt[data-mark="wrong"] .quiz-k::after { content: "✕"; }
 .quiz-fb { margin-top: 16px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); display: grid; gap: 6px; font-family: var(--serif); font-size: 15.5px; }
 .quiz-fb .section-note { margin: 4px 0 0; }
 .quiz-fb .chips { font-family: var(--sans); }
@@ -772,7 +776,7 @@ body { display: grid; grid-template-rows: auto 1fr; }
 .quiz-best { margin-top: 8px; }
 .quiz-review { list-style: none; display: grid; gap: 6px; }
 .quiz-review li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.quiz-mark { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #fff; background: var(--u-self); }
+.quiz-mark { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--on-state); background: var(--u-self); }
 .quiz-mark::after { content: "✓"; }
 .quiz-review li[data-right="false"] .quiz-mark { background: var(--sel); }
 .quiz-review li[data-right="false"] .quiz-mark::after { content: "✕"; }

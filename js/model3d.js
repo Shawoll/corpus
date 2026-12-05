@@ -79,7 +79,7 @@ export function createModel3d({ canvas, bounds, info, onPick = () => {}, onHover
   let hovered = new Set();
   let xray = [];
 
-  // ---- colours (from the CSS tokens, re-read when the theme changes)
+  // ---- colours (from the CSS tokens, re-read when the theme or the colour-blind palette changes)
   function readColours() {
     const cs = getComputedStyle(document.documentElement);
     colours = {};
@@ -112,7 +112,7 @@ export function createModel3d({ canvas, bounds, info, onPick = () => {}, onHover
   probeDot.renderOrder = 12;
   probeDot.visible = false;
   scene.add(probeDot);
-  new MutationObserver(readColours).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(readColours).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-vision'] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColours);
 
   // ---- loading

@@ -33,6 +33,9 @@ const prefs = {
 let t = createT();
 const applyTheme = (th) => { if (th) document.documentElement.dataset.theme = th; else delete document.documentElement.dataset.theme; };
 applyTheme(prefs.get('theme', null));
+// colour-blind safe palette (css/base.css, data-vision="cb"): token overrides, like the theme
+const applyVision = (v) => { if (v) document.documentElement.dataset.vision = v; else delete document.documentElement.dataset.vision; };
+applyVision(prefs.get('vision', null));
 
 async function load(url, as = 'json') {
   const r = await fetch(url, { cache: 'no-cache' }); // revalidate data/SVG so edits show up straight away
@@ -837,6 +840,9 @@ async function boot() {
     { id: 'theme', label: t('settings.theme'), opts: ['auto', 'light', 'dark'].map((v) => [v, t(`settings.theme.${v}`)]),
       value: () => prefs.get('theme', null) || 'auto',
       set: (v) => { const th = v === 'auto' ? null : v; applyTheme(th); prefs.set('theme', th); } },
+    { id: 'vision', label: t('settings.vision'), opts: [['off', t('settings.vision.off')], ['cb', t('settings.vision.cb')]],
+      value: () => prefs.get('vision', null) || 'off',
+      set: (v) => { const x = v === 'off' ? null : v; applyVision(x); prefs.set('vision', x); } },
     { id: 'display', label: t('settings.display'), keys: 'M', opts: [['2d', t('settings.display.2d')], ['3d', t('settings.display.3d')]], hide: !modelView,
       value: (st) => (is3d(st.view) ? '3d' : '2d'), set: (v) => setDisplay(v),
       off: (v, st) => v === '3d' && Router.isHurt(st.route) && !skinUrl, why: t('settings.display.hurt2d') },
