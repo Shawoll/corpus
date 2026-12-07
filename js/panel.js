@@ -111,7 +111,8 @@ export function createPanel(graph, t, reading = [], quiz = { topics: () => [], r
   // after a condition's name (common issues, causes of pain): where to read about it
   const issueLinks = (en, local) => sourcesFor('issue').map((s) => extLink(s, en, local, 'ext ext-mini')).join('');
 
-  const section = (title, body, extra = '') => (body ? `<section class="section"><h3>${title}${extra}</h3>${body}</section>` : '');
+  // title: the heading's words (a note after them included, so a long one wraps with them); extra: a count beside it
+  const section = (title, body, extra = '') => (body ? `<section class="section"><h3><span>${title}</span>${extra}</h3>${body}</section>` : '');
   const facts = (list) => `<div class="facts">${list.filter((f) => f[1]).map(([k, v]) => `<div class="fact"><b>${esc(k)}</b>${esc(v)}</div>`).join('')}</div>`;
   const issuesList = (issues) => `<ul class="issues">${issues.map((i) => `<li><strong>${esc(i.name)}${sexTag(i)}${issueLinks(i.nameEn ?? i.name, i.name)}</strong><span>${esc(i.note)}</span></li>`).join('')}</ul>`;
   const disclaimer = () => `<p class="disclaimer">${esc(graph.regionsData.disclaimer || t('panel.disclaimerFallback'))} ${esc(graph.regionsData.emergency || '')}</p>`;
@@ -169,7 +170,7 @@ export function createPanel(graph, t, reading = [], quiz = { topics: () => [], r
       // offer to reveal targets that live on a hidden layer
       const hidden = [...new Set(b.keys.map((k) => graph.node(parseKey(k).id)).filter((x) => x && !x.listOnly).map((x) => x.layer))].filter((l) => st?.visible && !st.visible.has(l));
       const reveal = hidden.map((l) => `<button class="show-layer" data-layer-on="${esc(l)}">${t.html('panel.showLayer', { layer: (graph.layer(l)?.name || l).toLowerCase() })}</button>`).join('');
-      return section(esc(label || b.type), where + list + reveal, note + count);
+      return section(esc(label || b.type) + note, where + list + reveal, count);
     }).join('');
   }
 
@@ -293,7 +294,7 @@ export function createPanel(graph, t, reading = [], quiz = { topics: () => [], r
     if (n.issues?.length) h += section(t.html('panel.commonIssues'), issuesList(n.issues));
     else {
       const inh = graph.inheritedIssues(n);
-      if (inh) h += section(t.html('panel.commonIssues'), issuesList(inh.issues), ` <span class="issues-from">· ${esc(inh.group.name)}</span>`);
+      if (inh) h += section(`${t.html('panel.commonIssues')} <span class="issues-from">· ${esc(inh.group.name)}</span>`, issuesList(inh.issues));
     }
     h += readingSection('structure', n.nameEn ?? n.name, n.name);
     h += disclaimer();
@@ -377,7 +378,8 @@ export function createPanel(graph, t, reading = [], quiz = { topics: () => [], r
     const statAlways = (v, key) => `<div class="stat"><b>${v}</b><span>${t.html(key, { n: v })}</span></div>`;
     let edges = 0;
     for (const list of graph.adj.values()) edges += list.length;
-    let h = eyebrow([t.html('home.eyebrow')]);
+    // the page's heading (the eyebrow, as a heading: the focus lands here when the reader comes home)
+    let h = `<h2 class="eyebrow">${t.html('home.eyebrow')}</h2>`;
     h += `<p class="home-lede">${t.html('home.lede')}</p>`;
     h += `<p class="home-note" role="note"><b>${t.html('home.notDiagnostic')}</b> ${esc(graph.regionsData.disclaimer || t('panel.disclaimerFallback'))} ${esc(graph.regionsData.emergency || '')}</p>`;
     h += sexHint();

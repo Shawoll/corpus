@@ -41,7 +41,9 @@ export const allLangFiles = (manifest) => (manifest.languages || []).flatMap((L)
 export async function loadLang(manifest, lang, read) {
   const f = langFiles(manifest, lang);
   if (!f) return null;
-  const opt = (u) => (u ? read(u).catch(() => ({})) : Promise.resolve({}));
+  // a file that isn't there (HTTP 404) is an empty overlay; no network (fetch's TypeError) fails the whole language,
+  // so it isn't shown half in English, and main.js tries again next time
+  const opt = (u) => (u ? read(u).catch((err) => { if (err instanceof TypeError) throw err; return {}; }) : Promise.resolve({}));
   const [ui, man, layerOvs, regions, links] = await Promise.all([
     opt(f.ui), opt(f.manifest),
     Promise.all(Object.entries(f.layers).map(async ([id, u]) => [id, await opt(u)])),

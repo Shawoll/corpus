@@ -604,10 +604,48 @@ async function boot() {
     const inPanel = panelBody.contains(document.activeElement);
     const quizOwn = inPanel ? document.activeElement.closest('[data-quiz-topic],[data-quiz-kind]') : null;
     const quizKeep = quizOwn && (quizOwn.dataset.quizTopic ? `[data-quiz-topic="${CSS.escape(quizOwn.dataset.quizTopic)}"]` : `[data-quiz-kind="${quizOwn.dataset.quizKind}"]`);
+    // the control that had the focus, to find again after a redraw of the same page (a layer turned on, another sex)
+    const again = inPanel && !top ? focusKey(document.activeElement) : null;
+    // the focus is nowhere (a tap on the map, a search result, Escape) or would vanish with the old page
+    const lost = !document.activeElement || document.activeElement === document.body;
     panelBody.innerHTML = panel.render(st);
     if (top || quizTop) { panelBody.scrollTop = 0; panelEl.scrollTop = 0; quizTop = false; }
+    const heading = panelBody.querySelector('h2');
+    if (heading) heading.tabIndex = -1;
+    let moved = true;
     if (inSwitch) panelBody.querySelector('.side-switch [role="radio"][aria-checked="true"]')?.focus({ preventScroll: true });
     else if (st.route.view === 'quiz' && inPanel) panelBody.querySelector(quizKeep || '[data-quiz-focus]')?.focus({ preventScroll: true });
+    else if (inPanel) ((again && panelBody.querySelector(again)) || heading)?.focus({ preventScroll: true });
+    // a page opened from inside the app: keyboard and screen reader go on from its heading (not on the first load,
+    // or back / forward, which leave the focus where the browser puts it)
+    else if (top && lost && inApp) heading?.focus({ preventScroll: true });
+    else moved = false;
+    // a new page the focus didn't follow (the mode switch, Browse, back / forward): say which page it is
+    if (top && !moved) announce(panel.title(st) || t('app.title'));
+    // the quiz: the focus goes to the options or the next button, so say the question, the verdict and the score
+    const qz = st.route.view === 'quiz' ? st.quiz : null;
+    const sig = qz && qz.phase !== 'setup' ? `${qz.phase}|${qz.n}|${!!qz.answered}|${qz.q?.id}` : '';
+    if (sig && sig !== quizSaid) {
+      const text = (sel) => panelBody.querySelector(sel)?.innerText.trim() || '';
+      announce(qz.phase === 'done' ? text('h2')
+        : qz.answered ? [...panelBody.querySelectorAll('.quiz-fb > p:not(.section-note)')].map((p) => p.innerText.trim()).join(' ')
+        : [text('.eyebrow'), text('h2'), text('.quiz-q')].filter(Boolean).join('. '));
+    }
+    quizSaid = sig;
+  }
+  let quizSaid = '';
+  // a selector for a panel control, to find it again after the panel is drawn again
+  function focusKey(el) {
+    for (const a of ['data-nav', 'data-layer-on', 'data-expand', 'data-back', 'data-quiz-topic', 'data-quiz-kind', 'data-quiz-answer', 'href']) {
+      if (el.hasAttribute?.(a)) return `[${a}="${CSS.escape(el.getAttribute(a))}"]`;
+    }
+    return null;
+  }
+  // the polite status line (#announce): cleared first, so the same words are read again
+  const announcer = $('#announce');
+  function announce(text) {
+    announcer.textContent = '';
+    setTimeout(() => { announcer.textContent = text; }, 60);
   }
   store.subscribe((st, prev) => {
     if (st.style !== prev.style || st.view !== prev.view) ensureShown(st);
@@ -1053,6 +1091,17 @@ async function boot() {
     else if (dy < 0) setSheet(order[Math.min(2, i + 1)]);
     else setSheet(order[Math.max(0, i - 1)]);
   });
+  // from the keyboard: Enter or Space steps peek → half → full → peek, the arrows move one step up or down
+  handle.addEventListener('keydown', (e) => {
+    const i = order.indexOf(sheet);
+    const next = { Enter: order[(i + 1) % order.length], ' ': order[(i + 1) % order.length], ArrowUp: order[Math.min(2, i + 1)], ArrowDown: order[Math.max(0, i - 1)] }[e.key];
+    if (!next) return;
+    e.preventDefault();
+    e.stopPropagation(); // Shift + arrows move the map elsewhere
+    setSheet(next);
+  });
+  // tabbing into a sheet that only peeks: raise it, so what has the focus is in view
+  panelEl.addEventListener('focusin', (e) => { if (sheet === 'peek' && isMobile() && e.target !== handle) setSheet('half'); });
 
   // the radio groups outside the cog (the Explore / Where does it hurt? switch, the panel's side switch): the arrow
   // keys, Home and End choose, like the cog's rows (renderPanel keeps the focus on the side switch it redraws)

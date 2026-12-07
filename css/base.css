@@ -47,6 +47,7 @@
   /* states */
   --sel: #c8402a;
   --sel-fill: #f4b9a9;
+  --sel-ink: #a8321f; /* --sel as small text (headings, highlights): 4.5:1 on paper and on --sel-soft */
   --sel-soft: rgba(200, 64, 42, 0.1);
   --rel: #1f7a80;
   --rel-fill: #bfe1df;
@@ -60,8 +61,8 @@
   --j-fibrous: #7d6754;
 
   /* urgency */
-  --u-self: #4e7a4b;
-  --u-doctor: #9a6a12;
+  --u-self: #46713f;
+  --u-doctor: #8c5f0c;
   --u-urgent: #b8361f;
 
   /* regions */
@@ -161,6 +162,8 @@
     --bone-light: #fffaf0;
     --bone-pore: #2a2018;
     --sel: #ff7a5c;
+    --sel-ink: #ff7a5c;
+    --on-state: #121417;
     --sel-fill: #ff9d85;
     --sel-soft: rgba(255, 122, 92, 0.14);
     --rel: #5cc8cc;
@@ -257,6 +260,8 @@
   --bone-light: #fffaf0;
   --bone-pore: #2a2018;
   --sel: #ff7a5c;
+  --sel-ink: #ff7a5c;
+  --on-state: #121417;
   --sel-fill: #ff9d85;
   --sel-soft: rgba(255, 122, 92, 0.14);
   --rel: #5cc8cc;
@@ -335,6 +340,7 @@
 :root[data-vision="cb"] {
   --focus: #0068a8;
   --sel: #b84a00;
+  --sel-ink: #a04000;
   --sel-fill: #f6c39a;
   --sel-soft: rgba(184, 74, 0, 0.1);
   --rel: #0068a8;
@@ -358,6 +364,7 @@
   :root[data-vision="cb"]:not([data-theme="light"]) {
     --focus: #56b4e9;
     --sel: #ff9f4a;
+    --sel-ink: #ff9f4a;
     --sel-fill: #ffbf85;
     --sel-soft: rgba(255, 159, 74, 0.14);
     --rel: #56b4e9;
@@ -382,6 +389,7 @@
 :root[data-vision="cb"][data-theme="dark"] {
   --focus: #56b4e9;
   --sel: #ff9f4a;
+  --sel-ink: #ff9f4a;
   --sel-fill: #ffbf85;
   --sel-soft: rgba(255, 159, 74, 0.14);
   --rel: #56b4e9;

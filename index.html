@@ -30,6 +30,8 @@
 </head>
 <body>
   <a class="skip" href="#search" data-i18n="app.skip">Skip to search</a>
+  <h1 class="visually-hidden" data-i18n="app.title">Corpus: a connected map of the human body</h1>
+  <p id="announce" class="visually-hidden" role="status" aria-live="polite"></p>
 
   <header class="topbar">
     <button class="icon-btn" id="browse-toggle" aria-controls="browse" aria-expanded="false" title="Browse everything" data-i18n-attr="title:app.browseAll">
@@ -112,8 +114,8 @@
     </section>
 
     <aside id="panel" class="panel" data-sheet="peek" aria-label="Details" data-i18n-attr="aria-label:app.details">
-      <div class="sheet-handle" role="button" tabindex="-1" aria-label="Resize details panel" data-i18n-attr="aria-label:app.resizePanel"></div>
-      <div id="panel-body" aria-live="polite">
+      <div class="sheet-handle" role="button" tabindex="0" aria-label="Resize details panel" data-i18n-attr="aria-label:app.resizePanel"></div>
+      <div id="panel-body">
         <div class="panel-inner"><p class="eyebrow">Loading the body…</p></div>
       </div>
     </aside>
