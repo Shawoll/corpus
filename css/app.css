@@ -71,6 +71,9 @@ body { display: grid; grid-template-rows: auto 1fr; }
 .settings h2 { font-family: var(--serif); font-size: 18px; font-weight: 600; }
 .setting { display: grid; gap: 5px; }
 .setting-label { font-size: 12px; color: var(--ink-3); }
+.setting-note { font-size: 11.5px; line-height: 1.4; color: var(--ink-3); max-width: 30ch; }
+/* a touch screen with no keyboard has no use for the shortcuts row */
+@media (hover: none) and (pointer: coarse) { .setting[data-row="shortcuts"] { display: none; } }
 .settings .seg { justify-self: start; } /* natural width, however wide the Offline note makes the sheet */
 .settings .seg button { padding: 5px 12px; font-size: 13px; }
 .seg button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -508,7 +511,8 @@ h2.eyebrow { font-weight: 400; line-height: 1.5; }
 /* invisible hit area: a few px of tolerance around every shape */
 #map .s .hit { fill: none; stroke: transparent; stroke-width: 6px; vector-effect: non-scaling-stroke; pointer-events: stroke; }
 @media (pointer: coarse) { #map .s .hit { stroke-width: 12px; } }
-#map .layer.context .hit, #map.mode-hurt .hit, #map.probing .hit, #map .s.back .hit { pointer-events: none; }
+#map.mode-hurt .hit, #map.probing .hit, #map .s.back .hit { pointer-events: none; }
+/* a context layer can't be tapped: js/map.js (targetOf) looks past it, since pointer-events on the layer would restyle all of it */
 
 /* skeleton */
 #map .s .b { fill: var(--bone); stroke: var(--bone-line); stroke-width: 1; }
@@ -672,7 +676,6 @@ h2.eyebrow { font-weight: 400; line-height: 1.5; }
 @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.45); } }
 
 /* context layers: visible for orientation, not interactive */
-#map .layer.context { pointer-events: none; }
 #map .layer.context .s, #map .layer.context .deco { opacity: 0.32; }
 #map .layer.context[data-layer="skeleton"] .s, #map .layer.context[data-layer="skeleton"] .deco { opacity: 0.6; }
 #map .layer.context[data-layer="skeleton"] .s .b, #map .layer.context[data-layer="skeleton"] .s .c { fill-opacity: 0.16; }

@@ -874,6 +874,13 @@ async function boot() {
   // disables one, why says why (shown as its tooltip), keys names the row's shortcut.
   // built again when the language changes (buildSettings)
   let settingRows = [];
+  const shortcutsOn = () => prefs.get('shortcuts', true) !== false;
+  // aria-keyshortcuts only while the shortcuts work (data-shortcut holds the key)
+  function renderShortcuts() {
+    for (const el of document.querySelectorAll('[data-shortcut]')) {
+      if (shortcutsOn()) el.setAttribute('aria-keyshortcuts', el.dataset.shortcut); else el.removeAttribute('aria-keyshortcuts');
+    }
+  }
   const makeRows = () => [
     { id: 'theme', label: t('settings.theme'), opts: ['auto', 'light', 'dark'].map((v) => [v, t(`settings.theme.${v}`)]),
       value: () => prefs.get('theme', null) || 'auto',
@@ -906,6 +913,11 @@ async function boot() {
       set: (v) => { prefs.set('mirror', v === 'on'); store.set({ mirror: v === 'on' }); },
       off: (v, st) => !!viewById.get(st.view)?.flip || is3d(st.view),
       why: (st) => t(is3d(st.view) ? 'settings.mirror.why3d' : 'settings.mirror.whyBack') },
+    // single-key shortcuts can be turned off (WCAG 2.1.4: speech input can type them by accident); Escape and
+    // Shift + arrows have no character and always work
+    { id: 'shortcuts', label: t('settings.shortcuts'), note: t('settings.shortcuts.why'),
+      opts: [['on', t('settings.shortcuts.on')], ['off', t('settings.shortcuts.off')]],
+      value: () => (shortcutsOn() ? 'on' : 'off'), set: (v) => { prefs.set('shortcuts', v === 'on'); renderShortcuts(); } },
     // each language named in itself (from the manifest, never translated)
     { id: 'lang', label: t('settings.language'), opts: languages.map((l) => [l.id, l.name]), hide: languages.length < 2,
       value: (st) => st.lang, set: (v) => setLang(v) },
@@ -915,16 +927,17 @@ async function boot() {
   const settingsWrap = settingsEl.closest('.settings-wrap');
   function buildSettings() {
     settingRows = makeRows();
-    settingsEl.innerHTML = `<h2 id="settings-title">${escapeHtml(t('settings.title'))}</h2>` + settingRows.map((r) => `<div class="setting"><span class="setting-label" id="set-${r.id}">${escapeHtml(r.label)}</span>`
-      + `<div class="seg" role="radiogroup" aria-labelledby="set-${r.id}"${r.keys ? ` aria-keyshortcuts="${r.keys}"` : ''}>`
+    settingsEl.innerHTML = `<h2 id="settings-title">${escapeHtml(t('settings.title'))}</h2>` + settingRows.map((r) => `<div class="setting" data-row="${r.id}"><span class="setting-label" id="set-${r.id}">${escapeHtml(r.label)}</span>`
+      + `<div class="seg" role="radiogroup" aria-labelledby="set-${r.id}"${r.note ? ` aria-describedby="set-${r.id}-note"` : ''}${r.keys ? ` data-shortcut="${r.keys}"` : ''}>`
       + r.opts.map(([v, name]) => `<button type="button" role="radio" data-setting="${r.id}" data-value="${escapeHtml(v)}" aria-checked="false" tabindex="-1"${r.id === 'lang' ? ` lang="${escapeHtml(v)}"` : ''}>${escapeHtml(name)}</button>`).join('')
-      + '</div></div>').join('')
+      + '</div>' + (r.note ? `<p class="setting-note" id="set-${r.id}-note">${escapeHtml(r.note)}</p>` : '') + '</div>').join('')
       + (Offline.supported ? `<div class="setting offline"><span class="setting-label" id="set-offline">${escapeHtml(t('settings.offline'))}</span>`
         + '<p class="offline-note" id="offline-note" role="status" tabindex="-1"></p>'
         + `<button type="button" class="offline-save" id="offline-save" aria-describedby="offline-note">${escapeHtml(t('settings.offline.save'))}</button></div>` : '')
       // on small phones the Ko-fi button moves here from the header (css/app.css)
       + `<div class="setting kofi-row"><span class="setting-label">${escapeHtml(t('settings.support'))}</span><a class="icon-btn kofi" href="${escapeHtml($('.topbar > .kofi').href)}" target="_blank" rel="noopener">${escapeHtml(t('app.kofi'))}</a></div>`;
     $('#offline-save')?.addEventListener('click', saveOffline);
+    renderShortcuts();
     if (!settingsEl.hidden) { renderSettings(store.get()); renderOffline(); }
   }
   settingsEl.setAttribute('aria-labelledby', 'settings-title');
@@ -1123,6 +1136,9 @@ async function boot() {
   document.addEventListener('keydown', (e) => {
     if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    // with shortcuts off only the keys that have no character (Escape, Shift + arrows) do anything
+    const chars = shortcutsOn();
+    if (!chars && e.key !== 'Escape' && !(e.shiftKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown'))) return;
     if (e.key === '/') { e.preventDefault(); search.focus(); }
     else if (/^[1-9]$/.test(e.key) && store.get().route.view === 'quiz') {
       // the quiz: 1–4 pick an option

@@ -143,20 +143,38 @@ export function createMap({ svg, graph, onPick, onHover }) {
   }
 
   // ---- events
+  // A context layer (faded behind the one in focus) can't be tapped or hovered: what lies under it in another layer
+  // answers instead. This is done here rather than with pointer-events: none on the layer, an inherited property,
+  // which made every change of the layer in focus restyle all of its shapes.
+  const inContext = (el) => !!el.closest?.('.layer.context');
+  function targetOf(e) {
+    if (!inContext(e.target)) return e.target;
+    for (const h of document.elementsFromPoint(e.clientX, e.clientY)) {
+      if (h === svg || !svg.contains(h)) return null;
+      if (!inContext(h)) return h;
+    }
+    return null;
+  }
   svg.addEventListener('click', (e) => {
-    const r = e.target.closest?.('[data-rkey]');
-    const s = e.target.closest?.('[data-key]');
+    const tgt = targetOf(e);
+    const r = tgt?.closest('[data-rkey]');
+    const s = tgt?.closest('[data-key]');
     onPick({ key: s?.dataset.key || null, rkey: r?.dataset.rkey || null, clientX: e.clientX, clientY: e.clientY });
   });
   let lastHover = null;
+  // a faded shape with nothing to tap under it shows the map's grab cursor, not the shapes' pointer (on that one
+  // shape, inline, and taken off at the next move)
+  let grabEl = null;
   svg.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
-    const t = e.target.closest?.('[data-rkey],[data-key]');
+    const t = targetOf(e)?.closest('[data-rkey],[data-key]');
+    const grab = !t && inContext(e.target) ? e.target : null;
+    if (grab !== grabEl) { grabEl?.style.removeProperty('cursor'); grab?.style.setProperty('cursor', 'grab'); grabEl = grab; }
     const id = t ? (t.dataset.rkey ? 'r|' + t.dataset.rkey : t.dataset.key) : null;
     if (id !== lastHover) lastHover = id;
     onHover(t ? { key: t.dataset.key || null, rkey: t.dataset.rkey || null } : null, e.clientX, e.clientY);
   });
-  svg.addEventListener('pointerleave', () => { lastHover = null; onHover(null); });
+  svg.addEventListener('pointerleave', () => { lastHover = null; grabEl?.style.removeProperty('cursor'); grabEl = null; onHover(null); });
 
   // ---- rendering
   function render(v) {

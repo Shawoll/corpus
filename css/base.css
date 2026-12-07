@@ -1,8 +1,9 @@
 /* Corpus — design tokens, themes, reset, typography */
 
 /* Source Serif 4 (Adobe, SIL OFL 1.1, see assets/fonts/OFL.txt), bundled so the
-   atlas reads the same on every device. Subset to Latin, Greek, punctuation and
-   arrows; variable weight 400–700 and optical size 8–60. */
+   atlas reads the same on every device. Subset to Latin through Extended-A, the
+   punctuation, arrows and signs in use and Δ (DESIGN.md has the command); variable
+   weight 400–700 and optical size 8–60. */
 @font-face {
   font-family: "Source Serif 4";
   src: url("../assets/fonts/SourceSerif4-Roman.woff2") format("woff2");
