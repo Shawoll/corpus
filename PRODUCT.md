@@ -31,7 +31,7 @@ Corpus makes four claims, and the user stands behind all of them:
 ## Operating Context
 
 - People mostly use it on phones, often in the moment, so one-handed tapping on a small screen is the main way in. Desktop and keyboard use are fully supported too.
-- People reach it through search, by browsing the list of everything, by tapping the map, or by following a shared hash link (`#/s/femur/left`, `#/r/knee`).
+- People reach it through search, by browsing the list of everything, by tapping the map, or by following a shared hash link (`#/s/femur/left`, `#/r/knee`). Search engines can't index hash links, so every body area, structure and group also has a plain page in each language (`en/pain/knee.html`), listed in `sitemap.xml`, with a link to the same place on the map.
 - It's a personal side project kept up by one person. Each feature has to be worth the upkeep it adds.
 
 ## Capabilities and Constraints

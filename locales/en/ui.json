@@ -376,5 +376,20 @@
   "quiz.bestSoFar": "Your best on this topic: {n} of {total}.",
   "quiz.again": "Another round",
   "quiz.otherTopic": "Choose another topic",
-  "quiz.review": "This round"
+  "quiz.review": "This round",
+  "page.skip": "Skip to content",
+  "page.languages": "Language",
+  "page.open": "See it on the interactive map",
+  "page.openHome": "Open the interactive map",
+  "page.allPages": "Every area and structure",
+  "page.anatomy": "Anatomy",
+  "page.title.structure": "{name}: anatomy, connections and common problems",
+  "page.title.group": "{name}: anatomy and common problems",
+  "page.title.area": "{name}: causes of pain, how urgent they are and red flags",
+  "page.title.index": "Every body area and structure",
+  "page.desc.area": "{causes}. Common causes of pain here, how urgent each one is, and when to get emergency care.",
+  "page.desc.group": "{name}: what is in it, what it connects to and what commonly goes wrong.",
+  "page.desc.index": "Every body area, bone, joint, muscle, organ, blood vessel and nerve in Corpus, each on a page of its own.",
+  "page.indexLede": "Every body area and structure in Corpus, each on a plain page you can read, print or share. On the interactive map you can tap them, follow what they connect to and turn the body around.",
+  "home.pagesHtml": "Prefer to read? <a href=\"{href}\">Every area and structure as a plain page</a>."
 }

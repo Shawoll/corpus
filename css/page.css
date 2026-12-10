@@ -1,0 +1,48 @@
+/* The plain pages tools/pages.mjs writes (en/, sk/…): the app's panel as a page that scrolls, with base.css and
+   app.css for the tokens and the panel's own styles. Links take the place of the panel's buttons. */
+body.page { display: block; height: auto; min-height: 100%; overflow: visible; background: var(--paper-2); }
+.page-top, .page-main, .page-foot { max-width: 760px; margin: 0 auto; }
+.page-top {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px;
+  padding: 18px 26px 14px; border-bottom: 1px solid var(--line);
+}
+/* the app hides its name on narrow phones to fit its controls; a page has room for it */
+.page-top .brand { display: flex; }
+.page-langs { display: flex; gap: 14px; font-size: 13.5px; }
+.page-langs a { color: var(--ink-2); text-underline-offset: 3px; }
+.page-langs a:hover { color: var(--ink); }
+.page-langs [aria-current] { color: var(--ink); font-weight: 600; }
+.page-open { padding: 18px 26px 0; }
+.page-open a {
+  display: inline-flex; align-items: center; gap: 4px; padding: 7px 14px; border-radius: 999px;
+  border: 1px solid var(--rel); background: var(--rel-soft); color: var(--ink);
+  font-size: 14px; font-weight: 600; text-decoration: none;
+}
+.page-open a:hover { background: var(--paper); }
+.page-main .panel-inner { padding-top: 14px; }
+h1.title { font-family: var(--serif); }
+/* the panel's buttons, as links */
+a.chip, a.crumb, .eyebrow a, .conn a.jlink { text-decoration: none; }
+.eyebrow a { color: inherit; }
+.eyebrow a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.conn a.jlink { color: inherit; }
+/* the breast: its female and its male page, one after the other */
+.page-split { margin: 40px 0 28px; border: 0; border-top: 1px solid var(--line-2); }
+/* the list of every page */
+.page-h2 {
+  margin: 34px 0 12px; font-family: var(--serif); font-size: 22px; font-weight: 600;
+}
+.page-group + .page-group { margin-top: 14px; }
+.page-group h4 { font-size: 14px; margin-bottom: 6px; }
+.page-group h4 a { color: var(--ink); text-underline-offset: 3px; text-decoration-color: var(--line-2); }
+.page-group h4 a:hover { text-decoration-color: currentColor; }
+.page-foot {
+  display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 18px 26px 40px; border-top: 1px solid var(--line);
+  font-size: 13.5px;
+}
+.page-foot a { color: var(--ink-2); text-underline-offset: 3px; }
+.page-foot a:hover { color: var(--ink); }
+@media (max-width: 520px) {
+  .page-top, .page-open, .page-foot { padding-left: 18px; padding-right: 18px; }
+  .page-main .panel-inner { padding-left: 18px; padding-right: 18px; }
+}

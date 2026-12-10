@@ -414,5 +414,20 @@
   "quiz.bestSoFar": "Váš najlepší výsledok v tejto téme: {n} z {total}.",
   "quiz.again": "Ďalšie kolo",
   "quiz.otherTopic": "Vybrať inú tému",
-  "quiz.review": "Toto kolo"
+  "quiz.review": "Toto kolo",
+  "page.skip": "Prejsť na obsah",
+  "page.languages": "Jazyk",
+  "page.open": "Zobraziť na interaktívnej mape",
+  "page.openHome": "Otvoriť interaktívnu mapu",
+  "page.allPages": "Všetky oblasti a štruktúry",
+  "page.anatomy": "Anatómia",
+  "page.title.structure": "{name}: anatómia, spojenia a časté problémy",
+  "page.title.group": "{name}: anatómia a časté problémy",
+  "page.title.area": "{name}: príčiny bolesti, ich naliehavosť a varovné príznaky",
+  "page.title.index": "Všetky oblasti a štruktúry tela",
+  "page.desc.area": "{causes}. Časté príčiny bolesti v tejto oblasti, ich naliehavosť a kedy treba okamžitú pomoc.",
+  "page.desc.group": "{name}: čo do nej patrí, s čím sa spája a čo sa na nej často pokazí.",
+  "page.desc.index": "Všetky oblasti tela, kosti, kĺby, svaly, orgány, cievy a nervy v Corpuse, každá na vlastnej stránke.",
+  "page.indexLede": "Všetky oblasti a štruktúry tela v Corpuse, každá na jednoduchej stránke, ktorú si môžete prečítať, vytlačiť alebo poslať ďalej. Na interaktívnej mape na ne môžete ťuknúť, sledovať, s čím sa spájajú, a otáčať telom.",
+  "home.pagesHtml": "Radšej čítate? <a href=\"{href}\">Všetky oblasti a štruktúry ako samostatné stránky</a>."
 }

@@ -8,6 +8,7 @@ manifest.webmanifest    web app manifest: name, colours, icons (installing, offl
 sw.js                   service worker: network first, cache as fallback (offline.md)
 css/base.css            design tokens, light and dark themes, typography
 css/app.css             layout, panel, map and 3D states
+css/page.css            the plain pages (pages.md)
 js/main.js              boot and wiring: loads everything, store, routes, controls, settings
 js/graph.js             the body graph: nodes, joints, links, side rules, search index
 js/map.js               mounts the SVG drawings, highlights, hit-testing ("Under this spot")
@@ -32,6 +33,8 @@ assets/fonts/           Source Serif 4 (WOFF2, Latin subset) and its OFL licence
 assets/icons/           app icons for the home screen
 tools/check.mjs         the data check, headless
 tools/i18n.mjs          translation status, to-do lists and snapshots (i18n.md)
+tools/pages.mjs         writes the plain pages and sitemap.xml (pages.md)
+en/, sk/, sitemap.xml   the plain pages, generated: don't edit by hand (pages.md)
 tools/realistic/        generator for the realistic drawings (Python + shapely, drawing only)
 tools/model3d/          builds assets/3d/ from the Z-Anatomy models (Python + numpy + meshoptimizer, drawing only)
 docs/                   these guides

@@ -13,6 +13,7 @@
 python3 -m http.server 8000   # fetch() fails from file://, so serve the folder
 open http://localhost:8000/?debug
 node tools/check.mjs          # the same data check headless (Node 22+); CI runs it on every push
+node tools/pages.mjs          # rewrite the plain pages after changing data or text (CI checks they are current)
 ```
 
 `?debug` logs the data check to the console and shows a badge. The check makes sure that every drawn shape has data, every reference resolves, the bones add up to 206, every bone has a joint, every muscle has a nerve and a blood supply, and the 3D models match the data. It runs once per biological sex setting. Get it to 0 issues before you push.
@@ -21,7 +22,7 @@ The page is served through a service worker that fetches from the network first 
 
 ## Typical changes
 
-- **Fix or add facts**: edit `data/*.json`, run the check. See [data.md](data.md) and [`data/CLAUDE.md`](../data/CLAUDE.md).
+- **Fix or add facts**: edit `data/*.json`, run the check, then `node tools/pages.mjs` (see [pages.md](pages.md)). See [data.md](data.md) and [`data/CLAUDE.md`](../data/CLAUDE.md).
 - **Add a structure**: give it an entry in its layer's JSON *and* a shape in the drawings (or mark it `listOnly`), then run the check. See [data.md](data.md#adding-a-structure-or-a-layer).
 - **Change a drawing**: edit the schematic SVG, then regenerate the realistic one with `tools/realistic/build.py`. See [drawings.md](drawings.md).
 - **Change the 3D model**: edit `tools/model3d/map.json` or `generated.py` and rebuild. See [3d-model.md](3d-model.md).

@@ -8,7 +8,7 @@ const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
 const UPSTREAM_FIRST = new Set(['pumps', 'continues', 'branches', 'drains']);
 const URGENCIES = ['self-care', 'doctor', 'urgent'];
 // the "Where does it hurt?" list: its groups (titles are regionGroup.<id> in locales/*/ui.json) and their areas in order
-const REGION_GROUPS = [
+export const REGION_GROUPS = [
   ['head-neck', ['head', 'face', 'eye', 'ear', 'jaw-teeth', 'throat', 'neck']],
   ['chest', ['chest-center', 'chest-right', 'chest-left']],
   ['abdomen', ['upper-right-abdomen', 'upper-middle-abdomen', 'upper-left-abdomen', 'right-flank', 'around-navel', 'left-flank', 'lower-right-abdomen', 'lower-middle-abdomen', 'lower-left-abdomen']],
@@ -401,6 +401,8 @@ export function createPanel(graph, t, reading = [], quiz = { topics: () => [], r
       <div><span class="jdot" data-c="fibrous"></span>${t.html('home.legend.fibrous')}</div>
     </div>`);
     h += `<p class="disclaimer">${t.html('home.position')}</p>`;
+    // the plain pages tools/pages.mjs writes for each finished language (a real link, so search engines find them)
+    h += `<p class="home-pages">${t.html('home.pagesHtml', { href: `${t.lang}/index.html` })}</p>`;
     return h;
   }
 

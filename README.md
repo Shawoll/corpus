@@ -36,6 +36,7 @@ Every layer is drawn from the front and the back, in a schematic and a realistic
 ```sh
 python3 -m http.server 8000   # then open http://localhost:8000
 node tools/check.mjs          # the data check (Node 22+)
+node tools/pages.mjs          # rewrite the plain pages for search engines (docs/pages.md)
 ```
 
 Plain HTML, CSS, JavaScript, JSON and SVG: no build step and no dependencies apart from a vendored copy of three.js for the 3D view. It deploys to GitHub Pages as-is.
