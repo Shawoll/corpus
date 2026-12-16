@@ -968,6 +968,12 @@
             "liver"
           ]
         }
+      ],
+      "redFlags": [
+        "Sudden difficulty breathing, a racing heart or fainting with chest pain: call emergency services (possible blood clot in the lung)",
+        "Chest pain that spreads to the arm, back, neck or jaw, or comes with sweating, sickness or breathlessness: call emergency services",
+        "Sudden, sharp pain on one side of the chest with breathlessness (possible collapsed lung)",
+        "Coughing up more than a few streaks of blood"
       ]
     },
     {
@@ -1042,6 +1048,12 @@
             "skin"
           ]
         }
+      ],
+      "redFlags": [
+        "Chest pain that feels like squeezing, pressure, heaviness or burning, or spreads to the arm, back, neck or jaw: call emergency services",
+        "Chest pain with sweating, sickness, light-headedness or breathlessness, or lasting more than 15 minutes: call emergency services",
+        "Sudden difficulty breathing, a racing heart or fainting with chest pain: call emergency services (possible blood clot in the lung)",
+        "Sudden, sharp pain on one side of the chest with breathlessness (possible collapsed lung)"
       ]
     },
     {
@@ -1105,7 +1117,8 @@
         }
       ],
       "redFlags": [
-        "Left arm pain with chest discomfort, breathlessness or sweating: call emergency services"
+        "Left arm pain with chest discomfort, breathlessness or sweating: call emergency services",
+        "An arm that is numb, tingling, out of shape or at an odd angle after an injury, or a bone through the skin: emergency care"
       ]
     },
     {
@@ -1184,6 +1197,11 @@
             "ulna"
           ]
         }
+      ],
+      "redFlags": [
+        "An elbow that looks out of shape or is at an odd angle after a fall, or a bone through the skin: emergency care",
+        "Numbness, tingling, or a cold, pale hand after an elbow injury",
+        "A hot, red, swollen elbow with a high temperature or feeling unwell (possible infection)"
       ]
     },
     {
@@ -1236,6 +1254,11 @@
             "median-nerve"
           ]
         }
+      ],
+      "redFlags": [
+        "Severe pain that keeps getting worse after an injury or in a cast, especially when moving the fingers: emergency care (possible compartment syndrome)",
+        "A forearm that is out of shape or at an odd angle after a fall, or a bone through the skin: emergency care",
+        "Numbness or tingling, or fingers that turn blue or white, after an injury or in a cast"
       ]
     },
     {
@@ -1574,6 +1597,12 @@
             "skin"
           ]
         }
+      ],
+      "redFlags": [
+        "Sudden, severe pain, or pain with a high temperature or shivering: emergency care",
+        "Yellow skin or yellow whites of the eyes",
+        "Pain that spreads to the back with vomiting: emergency care",
+        "Pain that lasts longer than 30 minutes: get urgent advice"
       ]
     },
     {
@@ -1717,6 +1746,11 @@
             "rectus-abdominis"
           ]
         }
+      ],
+      "redFlags": [
+        "Pain after a blow to the belly or lower ribs, especially with dizziness or pain in the tip of the left shoulder: emergency care (possible spleen injury)",
+        "Sudden, severe pain spreading to the back, with vomiting: call emergency services",
+        "Vomiting blood, or black, sticky poo"
       ]
     },
     {
@@ -1784,6 +1818,12 @@
             "skin"
           ]
         }
+      ],
+      "redFlags": [
+        "Pain in the side or back just under the ribs with a high temperature, shivering or feeling sick: get urgent advice the same day (possible kidney infection)",
+        "Severe pain that comes in waves, or blood in your pee",
+        "Confusion, drowsiness or difficulty speaking with a fever: call emergency services",
+        "Not having passed urine all day"
       ]
     },
     {
@@ -1847,6 +1887,12 @@
             "aorta"
           ]
         }
+      ],
+      "redFlags": [
+        "Pain that moves to the lower right side of the belly, or keeps getting worse: get urgent advice (possible appendicitis)",
+        "Severe pain with vomiting or a swollen belly, or being unable to poo or pass wind: call emergency services",
+        "Vomit that is green or looks like ground coffee",
+        "Sudden, severe belly or back pain in an older adult, with pale or grey skin or fainting: call emergency services (possible burst aortic aneurysm)"
       ]
     },
     {
@@ -1904,6 +1950,12 @@
             "large-intestine"
           ]
         }
+      ],
+      "redFlags": [
+        "Pain in the side or back just under the ribs with a high temperature, shivering or feeling sick: get urgent advice the same day (possible kidney infection)",
+        "Severe pain that comes in waves, or blood in your pee",
+        "Confusion, drowsiness or difficulty speaking with a fever: call emergency services",
+        "Not having passed urine all day"
       ]
     },
     {
@@ -1985,6 +2037,12 @@
             "large-intestine"
           ]
         }
+      ],
+      "redFlags": [
+        "Pain that started around the navel and moved here, or keeps getting worse: get urgent advice (possible appendicitis)",
+        "Severe pain, or pain with confusion, blotchy or unusually pale skin or difficulty breathing: call emergency services (possible sepsis)",
+        { "text": "Sudden, sharp pain with dizziness, fainting or looking very pale when you might be pregnant, even without a positive test: call emergency services (possible ectopic pregnancy)", "sex": "female" },
+        { "text": "Sudden, severe pain low in the belly, or pain with feeling or being sick: get urgent advice (possible twisted or burst ovarian cyst)", "sex": "female" }
       ]
     },
     {
@@ -2086,6 +2144,12 @@
           ],
           "sex": "female"
         }
+      ],
+      "redFlags": [
+        "Being unable to pass urine at all, with a painful, swollen lower belly: emergency care",
+        "Pain with a high temperature, shivering, or pain in the back just under the ribs (possible kidney infection)",
+        { "text": "Sudden, sharp pain with dizziness, fainting or looking very pale when you might be pregnant, even without a positive test: call emergency services (possible ectopic pregnancy)", "sex": "female" },
+        { "text": "Sudden, severe pelvic pain, or unusual bleeding or discharge from the vagina with pain: get urgent advice", "sex": "female" }
       ]
     },
     {
@@ -2167,6 +2231,12 @@
             "large-intestine"
           ]
         }
+      ],
+      "redFlags": [
+        "Pain that keeps getting worse, with a high temperature or shivering: get urgent advice (possible diverticulitis)",
+        "Severe pain with vomiting or a swollen belly, being unable to poo or pass wind, or heavy bleeding from the bottom: call emergency services",
+        { "text": "Sudden, sharp pain with dizziness, fainting or looking very pale when you might be pregnant, even without a positive test: call emergency services (possible ectopic pregnancy)", "sex": "female" },
+        { "text": "Sudden, severe pain low in the belly, or pain with feeling or being sick: get urgent advice (possible twisted or burst ovarian cyst)", "sex": "female" }
       ]
     },
     {

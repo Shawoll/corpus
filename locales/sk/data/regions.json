@@ -403,6 +403,12 @@
      "title": "Bolesť žlčníka",
      "signs": "Bolesť pod dolnými pravými rebrami po tučnom jedle, niekedy pociťovaná v chrbte."
     }
+   ],
+   "redFlags": [
+    "Náhla dýchavičnosť, búšenie srdca alebo odpadnutie s bolesťou na hrudi: volajte záchrannú službu (možná krvná zrazenina v pľúcach)",
+    "Bolesť na hrudi, ktorá sa šíri do ruky, chrbta, krku alebo sánky, alebo ju sprevádza potenie, nevoľnosť či dýchavičnosť: volajte záchrannú službu",
+    "Náhla, ostrá bolesť na jednej strane hrudníka s dýchavičnosťou (možný kolaps pľúc)",
+    "Vykašliavanie viac ako niekoľkých pásikov krvi"
    ]
   },
   "chest-left": {
@@ -432,6 +438,12 @@
      "title": "Pásový opar",
      "signs": "Pálivý pás bolesti na jednej strane, po ktorom nasleduje pľuzgierovitá vyrážka."
     }
+   ],
+   "redFlags": [
+    "Bolesť na hrudi ako zvieranie, tlak, ťažoba alebo pálenie, alebo bolesť, ktorá sa šíri do ruky, chrbta, krku alebo sánky: volajte záchrannú službu",
+    "Bolesť na hrudi s potením, nevoľnosťou, točením hlavy alebo dýchavičnosťou, alebo trvajúca viac ako 15 minút: volajte záchrannú službu",
+    "Náhla dýchavičnosť, búšenie srdca alebo odpadnutie s bolesťou na hrudi: volajte záchrannú službu (možná krvná zrazenina v pľúcach)",
+    "Náhla, ostrá bolesť na jednej strane hrudníka s dýchavičnosťou (možný kolaps pľúc)"
    ]
   },
   "upper-arm": {
@@ -455,7 +467,8 @@
     }
    ],
    "redFlags": [
-    "Bolesť ľavej ruky s nepríjemným pocitom na hrudi, dýchavičnosťou alebo potením: volajte záchrannú službu"
+    "Bolesť ľavej ruky s nepríjemným pocitom na hrudi, dýchavičnosťou alebo potením: volajte záchrannú službu",
+    "Ruka, ktorá je po úraze necitlivá, mravenčí, je zdeformovaná alebo v neprirodzenom uhle, alebo kosť prenikajúca kožou: pohotovosť"
    ]
   },
   "elbow": {
@@ -481,6 +494,11 @@
      "title": "Zlomenina alebo vykĺbenie",
      "signs": "Po páde: deformita, opuch, lakeť nemožno ohnúť ani vystrieť."
     }
+   ],
+   "redFlags": [
+    "Lakeť, ktorý je po páde zdeformovaný alebo v neprirodzenom uhle, alebo kosť prenikajúca kožou: pohotovosť",
+    "Necitlivosť, mravčenie alebo studená, bledá ruka po úraze lakťa",
+    "Horúci, červený, opuchnutý lakeť s vysokou teplotou alebo pocitom choroby (možný zápal)"
    ]
   },
   "forearm": {
@@ -498,6 +516,11 @@
      "title": "Kompartmentový syndróm",
      "signs": "Silná, narastajúca bolesť po pomliaždení alebo zlomenine, horšia pri pohybe prstov."
     }
+   ],
+   "redFlags": [
+    "Silná bolesť, ktorá sa po úraze alebo v sadre stále zhoršuje, najmä pri pohybe prstov: pohotovosť (možný kompartment syndróm)",
+    "Predlaktie, ktoré je po páde zdeformované alebo v neprirodzenom uhle, alebo kosť prenikajúca kožou: pohotovosť",
+    "Necitlivosť alebo mravčenie, alebo prsty, ktoré po úraze alebo v sadre zmodrajú či zbelejú"
    ]
   },
   "wrist": {
@@ -633,6 +656,12 @@
      "title": "Pásový opar",
      "signs": "Pálivý pás bolesti, po ktorom nasleduje pľuzgierovitá vyrážka na jednej strane."
     }
+   ],
+   "redFlags": [
+    "Náhla, silná bolesť, alebo bolesť s vysokou teplotou či triaškou: pohotovosť",
+    "Zožltnutá koža alebo bielka očí",
+    "Bolesť, ktorá sa šíri do chrbta, so zvracaním: pohotovosť",
+    "Bolesť trvajúca dlhšie ako 30 minút: vyhľadajte urgentnú radu"
    ]
   },
   "upper-middle-abdomen": {
@@ -692,6 +721,11 @@
      "title": "Natiahnutie svalu alebo rebra",
      "signs": "Bolesť pri pohybe alebo zatlačení na jedno miesto."
     }
+   ],
+   "redFlags": [
+    "Bolesť po údere do brucha alebo dolných rebier, najmä so závratom alebo bolesťou v špičke ľavého ramena: pohotovosť (možné poranenie sleziny)",
+    "Náhla, silná bolesť šíriaca sa do chrbta, so zvracaním: volajte záchrannú službu",
+    "Zvracanie krvi alebo čierna, lepkavá stolica"
    ]
   },
   "right-flank": {
@@ -717,6 +751,12 @@
      "title": "Pásový opar",
      "signs": "Pálivý pás bolesti, po ktorom nasleduje vyrážka na jednej strane."
     }
+   ],
+   "redFlags": [
+    "Bolesť v boku alebo v chrbte tesne pod rebrami s vysokou teplotou, triaškou alebo nevoľnosťou: vyhľadajte urgentnú radu ešte v ten deň (možný zápal obličiek)",
+    "Silná bolesť, ktorá prichádza vo vlnách, alebo krv v moči",
+    "Zmätenosť, ospalosť alebo ťažkosti s rečou spolu s horúčkou: volajte záchrannú službu",
+    "Celý deň ste nemočili"
    ]
   },
   "around-navel": {
@@ -746,6 +786,12 @@
      "title": "Výduť brušnej aorty",
      "signs": "U starších dospelých, najmä fajčiarov: pocit pulzovania alebo náhla silná bolesť šíriaca sa do chrbta."
     }
+   ],
+   "redFlags": [
+    "Bolesť, ktorá sa presúva do pravej dolnej časti brucha alebo sa stále zhoršuje: vyhľadajte urgentnú radu (možný zápal slepého čreva)",
+    "Silná bolesť so zvracaním alebo nafúknutým bruchom, alebo nemožnosť vyprázdniť sa či odísť vetry: volajte záchrannú službu",
+    "Zvratky zelené alebo ako kávová usadenina",
+    "Náhla, silná bolesť brucha alebo chrbta u staršieho človeka s bledou či sivou kožou alebo odpadnutím: volajte záchrannú službu (možné prasknutie aneuryzmy aorty)"
    ]
   },
   "left-flank": {
@@ -767,6 +813,12 @@
      "title": "Zápcha / syndróm dráždivého čreva",
      "signs": "Kŕčovitá bolesť vľavo s nafukovaním a zmenou vyprázdňovania."
     }
+   ],
+   "redFlags": [
+    "Bolesť v boku alebo v chrbte tesne pod rebrami s vysokou teplotou, triaškou alebo nevoľnosťou: vyhľadajte urgentnú radu ešte v ten deň (možný zápal obličiek)",
+    "Silná bolesť, ktorá prichádza vo vlnách, alebo krv v moči",
+    "Zmätenosť, ospalosť alebo ťažkosti s rečou spolu s horúčkou: volajte záchrannú službu",
+    "Celý deň ste nemočili"
    ]
   },
   "lower-right-abdomen": {
@@ -800,6 +852,12 @@
      "title": "Zadržané plyny / zápcha",
      "signs": "Kŕče, ktoré prichádzajú a odchádzajú a zmiernia sa po vyprázdnení."
     }
+   ],
+   "redFlags": [
+    "Bolesť, ktorá začala okolo pupka a presunula sa sem, alebo sa stále zhoršuje: vyhľadajte urgentnú radu (možný zápal slepého čreva)",
+    "Silná bolesť, alebo bolesť so zmätenosťou, škvrnitou či nezvyčajne bledou kožou alebo ťažkým dýchaním: volajte záchrannú službu (možná sepsa)",
+    "Náhla, ostrá bolesť so závratom, odpadnutím alebo veľkou bledosťou, keď môžete byť tehotná, aj bez pozitívneho testu: volajte záchrannú službu (možné mimomaternicové tehotenstvo)",
+    "Náhla, silná bolesť v podbrušku, alebo bolesť s nevoľnosťou či zvracaním: vyhľadajte urgentnú radu (možná otočená alebo prasknutá cysta vaječníka)"
    ]
   },
   "lower-middle-abdomen": {
@@ -837,6 +895,12 @@
      "title": "Bolesť v tehotenstve",
      "signs": "Akúkoľvek výraznú bolesť v podbrušku v tehotenstve alebo pri vynechanej menštruácii treba rýchlo dať vyšetriť."
     }
+   ],
+   "redFlags": [
+    "Úplná nemožnosť vymočiť sa s bolestivým, napätým podbruškom: pohotovosť",
+    "Bolesť s vysokou teplotou, triaškou alebo bolesťou v chrbte tesne pod rebrami (možný zápal obličiek)",
+    "Náhla, ostrá bolesť so závratom, odpadnutím alebo veľkou bledosťou, keď môžete byť tehotná, aj bez pozitívneho testu: volajte záchrannú službu (možné mimomaternicové tehotenstvo)",
+    "Náhla, silná bolesť v panve, alebo nezvyčajné krvácanie či výtok z pošvy s bolesťou: vyhľadajte urgentnú radu"
    ]
   },
   "lower-left-abdomen": {
@@ -870,6 +934,12 @@
      "title": "Zápalové ochorenie čriev",
      "signs": "Opakujúca sa bolesť s krvavou hnačkou alebo nutkaním na stolicu."
     }
+   ],
+   "redFlags": [
+    "Bolesť, ktorá sa stále zhoršuje, s vysokou teplotou alebo triaškou: vyhľadajte urgentnú radu (možná divertikulitída)",
+    "Silná bolesť so zvracaním alebo nafúknutým bruchom, nemožnosť vyprázdniť sa či odísť vetry, alebo silné krvácanie z konečníka: volajte záchrannú službu",
+    "Náhla, ostrá bolesť so závratom, odpadnutím alebo veľkou bledosťou, keď môžete byť tehotná, aj bez pozitívneho testu: volajte záchrannú službu (možné mimomaternicové tehotenstvo)",
+    "Náhla, silná bolesť v podbrušku, alebo bolesť s nevoľnosťou či zvracaním: vyhľadajte urgentnú radu (možná otočená alebo prasknutá cysta vaječníka)"
    ]
   },
   "genitals": {
