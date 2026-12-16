@@ -16,3 +16,5 @@ jobs:
       - run: node tools/check.mjs
       # the plain pages (en/, sk/, sitemap.xml) must match the data: rerun node tools/pages.mjs after a change
       - run: node tools/pages.mjs --check
+      # unit tests for the pure modules, and the data check catching deliberately broken data (tests/)
+      - run: node --test tests/*.test.mjs

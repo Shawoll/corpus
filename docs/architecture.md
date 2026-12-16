@@ -32,7 +32,8 @@ assets/svg/             one drawing per layer, view and style (drawings.md)
 assets/3d/              one .glb per layer, the skin, keys.json and the model licence (3d-model.md)
 assets/fonts/           Source Serif 4 (WOFF2, Latin subset) and its OFL licence
 assets/icons/           app icons for the home screen
-tools/check.mjs         the data check, headless
+tools/check.mjs         the data check, headless (tools/load.mjs loads what it reads)
+tests/                  unit tests for the pure modules and the data check (node --test tests/*.test.mjs)
 tools/i18n.mjs          translation status, to-do lists and snapshots (i18n.md)
 tools/pages.mjs         writes the plain pages and sitemap.xml (pages.md)
 en/, sk/, sitemap.xml   the plain pages, generated: don't edit by hand (pages.md)
@@ -82,4 +83,4 @@ The view (Front, Back, 3D), drawing style, biological sex, language, theme, colo
 
 ## The data check
 
-`js/validate.js` is pure (no DOM). `node tools/check.mjs` runs it headless (and CI runs that on every push), and `?debug` runs it in the browser with a console table and a badge. It runs once per biological sex setting, and checks every translation against English.
+`js/validate.js` is pure (no DOM). `node tools/check.mjs` runs it headless (and CI runs that on every push), and `?debug` runs it in the browser with a console table and a badge. It runs once per biological sex setting, and checks every translation against English. `tests/validate.test.mjs` makes sure it still catches problems: it breaks a copy of the real data one way at a time (an unknown reference, a missing drawing, an exercise past the rig's range…) and expects each to be reported.

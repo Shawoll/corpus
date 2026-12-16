@@ -36,6 +36,7 @@ Every layer is drawn from the front and the back, in a schematic and a realistic
 ```sh
 python3 -m http.server 8000   # then open http://localhost:8000
 node tools/check.mjs          # the data check (Node 22+)
+node --test tests/*.test.mjs  # the unit tests (no packages)
 node tools/pages.mjs          # rewrite the plain pages for search engines (docs/pages.md)
 ```
 

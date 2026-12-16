@@ -13,10 +13,13 @@
 python3 -m http.server 8000   # fetch() fails from file://, so serve the folder
 open http://localhost:8000/?debug
 node tools/check.mjs          # the same data check headless (Node 22+); CI runs it on every push
+node --test tests/*.test.mjs  # the unit tests (Node's built-in runner, no packages); CI runs them too
 node tools/pages.mjs          # rewrite the plain pages after changing data or text (CI checks they are current)
 ```
 
 `?debug` logs the data check to the console and shows a badge. The check makes sure that every drawn shape has data, every reference resolves, the bones add up to 206, every bone has a joint, every muscle has a nerve and a blood supply, and the 3D models match the data. It runs once per biological sex setting. Get it to 0 issues before you push.
+
+The tests in `tests/` cover the modules that hold the rules: keys and side rules (`graph.js`), the biological sex filter (`sex.js`), translations (`i18n.js`), the exercise motions (`motion.js`), quiz questions (`quiz.js`) and routes. `validate.test.mjs` breaks the real data on purpose and expects the data check to notice. When you change a rule, change or add its test.
 
 The page is served through a service worker that fetches from the network first (see [offline.md](offline.md)), so a reload picks up your edits. If an old copy ever sticks, reload once more or clear the site data.
 
