@@ -364,7 +364,7 @@ export function createPanel(graph, t, reading = [], quiz = { topics: () => [], r
       ? `<div class="note-card">${t.html('hurt.noteBackHtml')}</div>`
       : `<div class="note-card">${t.html('hurt.noteFrontHtml').replace('{mirror}', st.mirror ? t.html('hurt.mirrorOn') : t.html('hurt.mirrorOffHtml'))}</div>`;
     h += sexHint();
-    h += section(t.html('hurt.howUrgent'), `<div class="legend-urg">${URGENCIES.map((k) => `<span class="urg" data-u="${k}">${esc(label('urgency', k))}</span>`).join('')}</div>`);
+    h += section(t.html('hurt.howUrgent'), `<div class="legend-urg">${URGENCIES.map((k) => `<span class="urg" data-u="${k}">${esc(label('urgency', k))}</span>`).join('')}</div><p class="section-note">${t.html('hurt.urgencyNote')}</p>`);
     const lists = REGION_GROUPS.map(([gid, ids]) => {
       const items = ids.map((id) => graph.regions.get(id)).filter(Boolean);
       if (!items.length) return '';

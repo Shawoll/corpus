@@ -75,7 +75,7 @@
         {
           "title": "Concussion",
           "signs": "Headache, dizziness, nausea or confusion after a knock to the head.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "brain"
           ]
@@ -241,7 +241,7 @@
         {
           "title": "Optic neuritis",
           "signs": "Pain on moving one eye, with blurring or faded colours in that eye coming on over a few days.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "optic-nerve",
             "eye"
@@ -928,7 +928,7 @@
         {
           "title": "Pneumonia or pleurisy",
           "signs": "Sharp pain on breathing in, with fever and cough.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "lung"
           ]
@@ -1017,7 +1017,7 @@
         {
           "title": "Pneumonia or pleurisy",
           "signs": "Sharp pain on breathing in, with fever and cough.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "lung"
           ]
@@ -1336,7 +1336,7 @@
         {
           "title": "Scaphoid fracture",
           "signs": "Pain at the base of the thumb after a fall on an outstretched hand, even if it seems only sprained. Needs an X-ray.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "carpals"
           ]
@@ -1419,7 +1419,7 @@
         {
           "title": "Broken hand bone",
           "signs": "Pain, swelling and a sunken knuckle after punching something or a fall.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "metacarpals"
           ]
@@ -1498,7 +1498,7 @@
         {
           "title": "Mallet finger",
           "signs": "After a knock to the tip, the end of the finger droops and can’t be straightened on its own. It needs a splint soon.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "forearm-extensors",
             "hand-interphalangeal"
@@ -1555,8 +1555,8 @@
       "causes": [
         {
           "title": "Gallstones or gallbladder inflammation",
-          "signs": "Severe pain under the right ribs, often after fatty food, maybe spreading to the right shoulder blade. Fever or yellow skin makes it urgent.",
-          "urgency": "doctor",
+          "signs": "Severe pain under the right ribs, often after fatty food, maybe spreading to the right shoulder blade. Fever, shivering or yellow skin needs emergency care.",
+          "urgency": "urgent",
           "related": [
             "gallbladder"
           ]
@@ -1564,7 +1564,7 @@
         {
           "title": "Liver inflammation (hepatitis)",
           "signs": "A dull ache with tiredness, nausea, yellow eyes or dark urine.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "liver"
           ]
@@ -1572,7 +1572,7 @@
         {
           "title": "Kidney stone or infection",
           "signs": "Pain in the back or side that may wrap round to the front, with fever or urinary symptoms.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "kidney"
           ]
@@ -1645,7 +1645,7 @@
         {
           "title": "Gallstones",
           "signs": "Severe pain in the upper middle or right, lasting minutes to hours after food.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "gallbladder"
           ]
@@ -1732,7 +1732,7 @@
         {
           "title": "Kidney stone or infection",
           "signs": "Flank pain wrapping to the front, with fever or urinary symptoms.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "kidney"
           ]
@@ -1778,7 +1778,7 @@
         {
           "title": "Kidney stone",
           "signs": "Waves of severe pain from the back or side down toward the groin; can’t get comfortable.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "kidney",
             "ureter"
@@ -1787,7 +1787,7 @@
         {
           "title": "Kidney infection",
           "signs": "Side or back pain with fever, shivering and burning when passing urine.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "kidney"
           ]
@@ -1919,7 +1919,7 @@
         {
           "title": "Kidney stone",
           "signs": "Waves of severe pain from the back or side down toward the groin.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "kidney",
             "ureter"
@@ -1928,7 +1928,7 @@
         {
           "title": "Kidney infection",
           "signs": "Side or back pain with fever, shivering and burning when passing urine.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "kidney"
           ]
@@ -1997,7 +1997,7 @@
         {
           "title": "Kidney stone",
           "signs": "Severe pain moving from the side down toward the groin.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "kidney",
             "ureter"
@@ -2097,7 +2097,7 @@
         {
           "title": "Pelvic infection (PID)",
           "signs": "Low pain with fever, unusual discharge or pain during sex.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "uterus",
             "uterine-tube",
@@ -2199,7 +2199,7 @@
         {
           "title": "Kidney stone",
           "signs": "Severe pain moving from the side down toward the groin.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "kidney",
             "ureter"
@@ -2320,7 +2320,7 @@
           "title": "Epididymitis",
           "sex": "male",
           "signs": "Pain and swelling at the back of a testicle building up over a day or two, sometimes with fever or burning when passing urine.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "epididymis",
             "testis"
@@ -2329,8 +2329,8 @@
         {
           "title": "Testicular lump",
           "sex": "male",
-          "signs": "A painless lump, a swelling or a heavy feeling in the scrotum. Most lumps are harmless, but all need checking.",
-          "urgency": "doctor",
+          "signs": "A painless lump, a swelling or a heavy feeling in the scrotum. Most lumps are harmless, but all need checking soon.",
+          "urgency": "urgent",
           "related": [
             "testis",
             "epididymis",
@@ -2948,7 +2948,7 @@
         {
           "title": "Cellulitis",
           "signs": "A red, hot, swollen, tender patch of skin that spreads, sometimes with a fever.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "skin"
           ]
@@ -3525,7 +3525,7 @@
         {
           "title": "Pleurisy or chest infection",
           "signs": "Sharp pain on breathing in or coughing, with a cough, fever or breathlessness.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "lung"
           ]
@@ -3615,7 +3615,7 @@
         {
           "title": "Kidney infection or stone",
           "signs": "Pain at the bottom of the ribs on one side of the back, with fever, shivering or urinary symptoms, or waves of severe pain spreading to the groin.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "kidney"
           ]
@@ -3634,7 +3634,7 @@
         {
           "title": "Pleurisy or chest infection",
           "signs": "Sharp pain in the side of the back on breathing in or coughing, with a cough, fever or breathlessness.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "lung"
           ]
@@ -3716,7 +3716,7 @@
         {
           "title": "Kidney stone or infection",
           "signs": "Pain higher up in the side or back, with fever or urinary symptoms.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "kidney"
           ]
@@ -3818,7 +3818,7 @@
         {
           "title": "Pilonidal abscess",
           "signs": "A painful, swollen, sometimes discharging lump in the skin at the top of the buttock crease.",
-          "urgency": "doctor",
+          "urgency": "urgent",
           "related": [
             "skin",
             "coccyx"
