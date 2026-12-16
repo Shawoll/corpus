@@ -1,6 +1,6 @@
 {
   "about": "Gentle, common exercises, one page each, played on the 3D skeleton. Each has a body-area group, a starting position (POSITIONS in js/motion.js), a level, what it works (targets: muscles or @groups) and moves (joints), a dose, steps, tips and when to avoid it, and a motion: keyframes from t 0 to t 1 of one cycle, each a pose of the rig's segments and chains (assets/3d/rig.json, see js/motion.js) and, when the whole body turns or lifts, a root. A cause in regions.json may list exercises, but only a self-care one. Health content stays general and conservative: no exercise claims to treat anything. docs/exercises-review.md is the checklist for a physiotherapist's review.",
-  "disclaimer": "These are general, gentle exercises, not a treatment plan. They are not a substitute for advice from a doctor or physiotherapist, who can tell you what suits you. Start slowly, within what is comfortable.",
+  "disclaimer": "These are general, gentle exercises, not a treatment plan. They are not a substitute for advice from a doctor or physiotherapist, who can tell you what suits you. Start slowly, within what is comfortable, and add repetitions gradually over the days and weeks.",
   "stopIf": [
     "Sharp pain, or pain that keeps getting worse",
     "Numbness, tingling or weakness in an arm or leg",
@@ -42,7 +42,7 @@
       "id": "neck-side-bend", "name": "Neck side stretch", "group": "neck", "position": "standing", "level": "easy",
       "summary": "Tilts the ear towards the shoulder to stretch the side of the neck and the top of the shoulder.",
       "targets": ["trapezius", "scalenes", "levator-scapulae", "sternocleidomastoid"], "joints": ["intervertebral", "atlanto-occipital"],
-      "dose": { "reps": 2, "holdS": 20, "perSide": true },
+      "dose": { "reps": 3, "holdS": 5, "perSide": true },
       "steps": [
         "Sit or stand tall with your shoulders relaxed.",
         "Slowly tilt your head to bring one ear towards that shoulder. Keep looking forward.",
@@ -65,7 +65,7 @@
       "id": "neck-rotation", "name": "Neck turns", "group": "neck", "position": "standing", "level": "easy",
       "summary": "Turns the head slowly from side to side to keep the neck moving.",
       "targets": ["sternocleidomastoid", "splenius", "levator-scapulae"], "joints": ["atlanto-axial", "intervertebral"],
-      "dose": { "reps": 5, "holdS": 3, "perSide": true },
+      "dose": { "reps": 3, "holdS": 5, "perSide": true },
       "steps": [
         "Sit or stand tall, looking straight ahead.",
         "Slowly turn your head to look over one shoulder, as far as is comfortable.",
@@ -467,7 +467,7 @@
       "id": "sit-to-stand", "name": "Sit to stand", "group": "knees", "position": "sitting", "level": "easy",
       "summary": "Standing up from a chair and sitting back down, slowly and without the hands, strengthens the thighs and buttocks for everyday life.",
       "targets": ["@quadriceps", "gluteus-maximus", "hamstrings"], "joints": ["hip", "knee", "ankle"],
-      "dose": { "sets": 2, "reps": 8 },
+      "dose": { "reps": 5 },
       "steps": [
         "Sit near the front of a firm chair, feet flat and hip-width apart, slightly behind your knees.",
         "Lean forward a little and stand up, pushing through your feet, without using your hands if you can.",
@@ -488,7 +488,7 @@
       "id": "mini-squat", "name": "Mini squat", "group": "knees", "position": "standing", "level": "easy",
       "summary": "A shallow squat with the weight in the heels, working the thighs and buttocks without bending the knees deeply.",
       "targets": ["@quadriceps", "gluteus-maximus"], "joints": ["knee", "hip", "ankle"],
-      "dose": { "sets": 2, "reps": 10 },
+      "dose": { "reps": 5 },
       "steps": [
         "Stand with your feet hip-width apart, holding the back of a chair if you like.",
         "Bend your knees and push your hips back a little, as if starting to sit down, keeping your heels on the floor.",
@@ -566,7 +566,7 @@
       "id": "heel-raise", "name": "Heel raises", "group": "ankles", "position": "standing", "level": "easy",
       "summary": "Rising up on to the toes and lowering slowly strengthens the calf muscles and the Achilles tendon.",
       "targets": ["gastrocnemius", "soleus"], "joints": ["ankle", "metatarsophalangeal"],
-      "dose": { "sets": 2, "reps": 10 },
+      "dose": { "reps": 5 },
       "steps": [
         "Stand with your feet hip-width apart, holding the back of a chair or a wall.",
         "Rise up on to your toes as high as is comfortable.",

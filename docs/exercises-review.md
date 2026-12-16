@@ -14,7 +14,7 @@ Corpus has 32 gentle exercises (`data/exercises.json`, Slovak in `locales/sk/dat
 
 ## Shared text
 
-- **Disclaimer** (on every exercise page): These are general, gentle exercises, not a treatment plan. They are not a substitute for advice from a doctor or physiotherapist, who can tell you what suits you. Start slowly, within what is comfortable.
+- **Disclaimer** (on every exercise page): These are general, gentle exercises, not a treatment plan. They are not a substitute for advice from a doctor or physiotherapist, who can tell you what suits you. Start slowly, within what is comfortable, and add repetitions gradually over the days and weeks.
 - **Stop and get advice if you feel**: Sharp pain, or pain that keeps getting worse; Numbness, tingling or weakness in an arm or leg; Dizziness, feeling faint or short of breath; Chest pain or a racing heart.
 
 - [ ] The disclaimer and the stop signs are adequate.
@@ -33,7 +33,7 @@ Corpus has 32 gentle exercises (`data/exercises.json`, Slovak in `locales/sk/dat
 
 #### Neck side stretch (`neck-side-bend`)
 
-- Position: standing · level: easy · dose: 2 reps, hold 20 s, each side
+- Position: standing · level: easy · dose: 3 reps, hold 5 s, each side
 - Works: Trapezius, Scalene muscles, Levator scapulae, Sternocleidomastoid · moves: Intervertebral joints, Atlanto-occipital joint
 - Offered for: Head: Tension-type headache; Neck: Neck strain; Neck: Wry neck
 - Skip it if: It brings on pain or tingling down an arm.
@@ -41,7 +41,7 @@ Corpus has 32 gentle exercises (`data/exercises.json`, Slovak in `locales/sk/dat
 
 #### Neck turns (`neck-rotation`)
 
-- Position: standing · level: easy · dose: 5 reps, hold 3 s, each side
+- Position: standing · level: easy · dose: 3 reps, hold 5 s, each side
 - Works: Sternocleidomastoid, Splenius, Levator scapulae · moves: Atlanto-axial joint, Intervertebral joints
 - Offered for: Neck: Neck strain; Neck: Wry neck; Neck: Wear in the neck
 - Skip it if: It makes you dizzy, or brings on pain or tingling in an arm.
@@ -211,7 +211,7 @@ Corpus has 32 gentle exercises (`data/exercises.json`, Slovak in `locales/sk/dat
 
 #### Sit to stand (`sit-to-stand`)
 
-- Position: sitting · level: easy · dose: 2 × 8
+- Position: sitting · level: easy · dose: 5 reps
 - Works: Quadriceps (group), Gluteus maximus, Hamstrings · moves: Hip joint, Knee joint, Ankle joint
 - Offered for: —
 - Skip it if: You are unsteady on your feet without someone nearby.
@@ -219,7 +219,7 @@ Corpus has 32 gentle exercises (`data/exercises.json`, Slovak in `locales/sk/dat
 
 #### Mini squat (`mini-squat`)
 
-- Position: standing · level: easy · dose: 2 × 10
+- Position: standing · level: easy · dose: 5 reps
 - Works: Quadriceps (group), Gluteus maximus · moves: Knee joint, Hip joint, Ankle joint
 - Offered for: Knee: Patellofemoral pain; Knee: Patellar tendinopathy
 - Skip it if: It causes knee pain that lasts after you stop.
@@ -253,7 +253,7 @@ Corpus has 32 gentle exercises (`data/exercises.json`, Slovak in `locales/sk/dat
 
 #### Heel raises (`heel-raise`)
 
-- Position: standing · level: easy · dose: 2 × 10
+- Position: standing · level: easy · dose: 5 reps
 - Works: Gastrocnemius, Soleus · moves: Ankle joint, Toe joints (MTP)
 - Offered for: Back of the knee: Calf strain (once it settles); Shin: Shin splints; Calf: Calf strain (once it settles); Calf: Achilles tendinopathy; Ankle: Ankle sprain (once it settles); Heel: Achilles tendinopathy
 - Skip it if: It causes sharp pain in the calf or Achilles tendon.
@@ -292,6 +292,15 @@ Corpus has 32 gentle exercises (`data/exercises.json`, Slovak in `locales/sk/dat
 - Offered for: Elbow: Tennis elbow; Forearm: Overuse / tendon strain
 - Skip it if: It causes pain or tingling in the hand.
 - [ ] Reviewed
+
+## Sources checked
+
+Claude compared the drafts with public NHS and CSP pages on 2026-12-16. This is not a review; it only lines the drafts up with published advice.
+
+- nhs.uk exercise pages: [flexibility](https://www.nhs.uk/live-well/exercise/flexibility-exercises/), [sitting](https://www.nhs.uk/live-well/exercise/sitting-exercises/), [strength](https://www.nhs.uk/live-well/exercise/strength-exercises/). The starting doses of neck turns and the neck side stretch (3 each side, hold 5 s) and of sit to stand, mini squats and heel raises (5) now follow them, and the disclaimer took their advice to add repetitions gradually.
+- nhs.uk conditions: [hamstring injury](https://www.nhs.uk/conditions/hamstring-injury/), [sprains and strains](https://www.nhs.uk/conditions/sprains-and-strains/) (rest for the first 2 to 3 days, then keep moving “when you can move the injured area without pain stopping you”: the reason for “once it settles”), [shin splints](https://www.nhs.uk/conditions/shin-splints/), [plantar fasciitis](https://www.nhs.uk/conditions/plantar-fasciitis/), [heel pain](https://www.nhs.uk/conditions/heel-pain/), [tennis elbow](https://www.nhs.uk/conditions/tennis-elbow/), [back pain](https://www.nhs.uk/conditions/back-pain/), [neck pain](https://www.nhs.uk/conditions/neck-pain/), [knee pain](https://www.nhs.uk/conditions/knee-pain/), [tailbone pain](https://www.nhs.uk/conditions/tailbone-coccyx-pain/).
+- Chartered Society of Physiotherapy videos for [back](https://www.csp.org.uk/conditions/back-pain/video-exercises-back-pain), [neck](https://www.csp.org.uk/conditions/neck-pain/video-exercises-neck-pain), [knee](https://www.csp.org.uk/conditions/knee-pain/video-exercises-knee-pain) and [shoulder](https://www.csp.org.uk/conditions/shoulder-pain/video-exercises-shoulder-pain) pain: the same kinds of exercise (chin nod, side bend, pelvic tilt, knee to chest, quadriceps and hamstring stretches, straight leg hold, sit to stand, partial squat), without doses.
+- Not found in these sources, so still to check: Sever’s disease and Haglund’s bump (not on nhs.uk), the groin exercises, and the timing for each strain beyond the general advice above. NHS inform (Scotland) has detailed exercise sheets but refused automated access.
 
 ## After the review
 
