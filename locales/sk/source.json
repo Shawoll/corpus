@@ -4051,7 +4051,7 @@
  "regions:regions/chest-right/redFlags/3": "Coughing up more than a few streaks of blood",
  "regions:regions/chest-left/name": "Left side of the chest",
  "regions:regions/chest-left/causes/0/title": "Heart attack or angina",
- "regions:regions/chest-left/causes/0/signs": "Pressure or tightness that may spread to the left arm, neck or jaw, with breathlessness or sweating.",
+ "regions:regions/chest-left/causes/0/signs": "Pressure or tightness that may spread to either arm, the neck, jaw or back, with breathlessness or sweating.",
  "regions:regions/chest-left/causes/1/title": "Muscle strain or rib injury",
  "regions:regions/chest-left/causes/1/signs": "Pain on twisting, coughing or pressing one spot.",
  "regions:regions/chest-left/causes/2/title": "Pneumonia or pleurisy",
