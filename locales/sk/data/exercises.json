@@ -250,6 +250,29 @@
    "tips": ["Hlavu a ramená nechajte na podlahe; ak nedočiahnete, pomôže uterák okolo stehna."],
    "avoidIf": ["Máte náhradu bedrového kĺbu (najprv sa opýtajte) alebo vás pichá vpredu v bedre."]
   },
+  "adductor-squeeze": {
+   "name": "Stláčanie vankúša",
+   "summary": "V ľahu na chrbte s vankúšom medzi kolenami jemné stláčanie posilňuje svaly vnútornej strany stehna bez veľkého pohybu v bedre.",
+   "steps": [
+    "Ľahnite si na chrbát, kolená pokrčené, chodidlá na podlahe, medzi kolenami preložený vankúš alebo mäkkú loptu.",
+    "Kolenami jemne stlačte vankúš a vydržte, pritom normálne dýchajte.",
+    "Pomaly povoľte a opakujte."
+   ],
+   "tips": ["Začnite ľahkým stlačením a silu pridávajte postupne v priebehu dní; má to byť námaha, nie bolesť."],
+   "avoidIf": ["Spôsobuje vám ostrú bolesť v slabine alebo na vnútornej strane stehna."]
+  },
+  "butterfly-stretch": {
+   "name": "Motýlik v ľahu",
+   "summary": "V ľahu na chrbte so spojenými chodidlami kolená klesajú do strán a naťahujú vnútornú stranu stehien.",
+   "steps": [
+    "Ľahnite si na chrbát, kolená pokrčené, chodidlá na podlahe.",
+    "Spojte chodidlá a nechajte kolená pomaly klesnúť do strán.",
+    "Zastavte tam, kde cítite jemný ťah na vnútornej strane stehien, a vydržte.",
+    "Ak treba, kolená si späť k sebe priveďte rukami."
+   ],
+   "tips": ["Ak je ťah príliš silný, podložte si pod každé koleno vankúš; chodidlá môžete aj posunúť ďalej od tela."],
+   "avoidIf": ["Máte náhradu bedrového kĺbu (najprv sa opýtajte) alebo vám spôsobuje ostrú bolesť v slabine."]
+  },
   "sit-to-stand": {
    "name": "Postavenie sa zo sedu",
    "summary": "Pomalé vstávanie zo stoličky a sadanie späť bez pomoci rúk posilňuje stehná a sedacie svaly na bežný život.",

@@ -1,6 +1,6 @@
 # Exercises: review checklist for a physiotherapist
 
-Corpus has 30 gentle exercises (`data/exercises.json`, Slovak in `locales/sk/data/exercises.json`). Claude drafted them; they have **not yet been reviewed by a physiotherapist**. This page lists what to check. Each exercise is also a plain page (`en/exercise/<id>.html`) and plays on the 3D skeleton in the app (`#/x/<id>`).
+Corpus has 32 gentle exercises (`data/exercises.json`, Slovak in `locales/sk/data/exercises.json`). Claude drafted them; they have **not yet been reviewed by a physiotherapist**. This page lists what to check. Each exercise is also a plain page (`en/exercise/<id>.html`) and plays on the 3D skeleton in the app (`#/x/<id>`).
 
 ## What to check for every exercise
 
@@ -10,6 +10,7 @@ Corpus has 30 gentle exercises (`data/exercises.json`, Slovak in `locales/sk/dat
 - [ ] “Muscles it works” and “Joints it moves” are right (they also put the exercise on those structures’ pages).
 - [ ] The animation shows the movement faithfully enough not to mislead: direction, range, starting position. It is a rough skeleton, not a demonstration video, and its ranges stay modest on purpose.
 - [ ] Where it is offered under “Where does it hurt?”, it suits that cause. Only causes marked *self-care* may offer exercises (the data check enforces this).
+- [ ] A cause marked “(once it settles)” is a fresh injury: its exercises are offered only once the pain starts to ease. Check that the right causes carry it, and that none needs a longer wait or no exercise at all.
 
 ## Shared text
 
@@ -102,7 +103,7 @@ Corpus has 30 gentle exercises (`data/exercises.json`, Slovak in `locales/sk/dat
 
 - Position: all-fours · level: easy · dose: 10 reps
 - Works: Erector spinae, Rectus abdominis · moves: Intervertebral joints
-- Offered for: Mid back: Muscle strain; Lower back: Lower back pain
+- Offered for: Mid back: Muscle strain; Lower back: Lower back pain; Tailbone: Pain from the lower back
 - Skip it if: Kneeling hurts your knees or wrists (try it seated instead).
 - [ ] Reviewed
 
@@ -118,7 +119,7 @@ Corpus has 30 gentle exercises (`data/exercises.json`, Slovak in `locales/sk/dat
 
 - Position: supine-knees-bent · level: easy · dose: 2 × 10, hold 3 s
 - Works: Rectus abdominis, External oblique, Internal oblique & transversus abdominis · moves: Intervertebral joints, Hip joint
-- Offered for: Lower back: Lower back pain
+- Offered for: Lower back: Lower back pain; Tailbone: Pain from the lower back
 - Skip it if: It causes pain in your back or down a leg.
 - [ ] Reviewed
 
@@ -126,7 +127,7 @@ Corpus has 30 gentle exercises (`data/exercises.json`, Slovak in `locales/sk/dat
 
 - Position: supine · level: easy · dose: 3 reps, hold 20 s, each side
 - Works: Gluteus maximus, Erector spinae, Hamstrings · moves: Hip joint, Intervertebral joints
-- Offered for: Lower back: Lower back pain; Lower back: Sacroiliac joint pain
+- Offered for: Lower back: Lower back pain; Lower back: Sacroiliac joint pain; Tailbone: Pain from the lower back; Buttock: Sacroiliac joint pain
 - Skip it if: You have had a hip replacement (ask how far you may bend), or it causes pain down the leg.
 - [ ] Reviewed
 
@@ -162,7 +163,7 @@ Corpus has 30 gentle exercises (`data/exercises.json`, Slovak in `locales/sk/dat
 
 - Position: supine-knees-bent · level: easy · dose: 2 × 10, hold 3 s
 - Works: Gluteus maximus, Hamstrings, Erector spinae · moves: Hip joint
-- Offered for: Hip & groin: Outer hip pain (gluteal tendinopathy); Knee: IT band syndrome; Lower back: Lower back pain; Lower back: Sacroiliac joint pain; Buttock: Gluteal muscle strain
+- Offered for: Hip & groin: Outer hip pain (gluteal tendinopathy); Back of thigh: Hamstring strain (once it settles); Knee: IT band syndrome; Back of the knee: Hamstring tendon strain (once it settles); Lower back: Lower back pain; Lower back: Sacroiliac joint pain; Buttock: Sacroiliac joint pain; Buttock: Gluteal muscle strain (once it settles)
 - Skip it if: It causes pain in your back or the back of the thigh.
 - [ ] Reviewed
 
@@ -170,7 +171,7 @@ Corpus has 30 gentle exercises (`data/exercises.json`, Slovak in `locales/sk/dat
 
 - Position: side-lying · level: easy · dose: 2 × 10, each side
 - Works: Gluteus medius, Gluteus minimus, Piriformis · moves: Hip joint
-- Offered for: Hip & groin: Outer hip pain (gluteal tendinopathy); Knee: Patellofemoral pain; Knee: IT band syndrome; Buttock: Piriformis syndrome; Buttock: Gluteal muscle strain
+- Offered for: Hip & groin: Outer hip pain (gluteal tendinopathy); Knee: Patellofemoral pain; Knee: IT band syndrome; Buttock: Piriformis syndrome; Buttock: Gluteal muscle strain (once it settles)
 - Skip it if: It causes pain on the outside of the hip.
 - [ ] Reviewed
 
@@ -190,6 +191,22 @@ Corpus has 30 gentle exercises (`data/exercises.json`, Slovak in `locales/sk/dat
 - Skip it if: You have had a hip replacement (ask first), or it pinches at the front of the hip.
 - [ ] Reviewed
 
+#### Pillow squeeze (`adductor-squeeze`)
+
+- Position: supine-knees-bent · level: easy · dose: 2 × 10, hold 5 s
+- Works: Adductors · moves: Hip joint
+- Offered for: Hip & groin: Groin strain (once it settles); Front of thigh: Thigh strain (once it settles)
+- Skip it if: It causes sharp pain in the groin or inner thigh.
+- [ ] Reviewed
+
+#### Lying butterfly stretch (`butterfly-stretch`)
+
+- Position: supine-knees-bent · level: easy · dose: 2 reps, hold 30 s
+- Works: Adductors · moves: Hip joint
+- Offered for: Hip & groin: Groin strain (once it settles)
+- Skip it if: You have had a hip replacement (ask first), or it causes sharp pain in the groin.
+- [ ] Reviewed
+
 ### Knees
 
 #### Sit to stand (`sit-to-stand`)
@@ -204,7 +221,7 @@ Corpus has 30 gentle exercises (`data/exercises.json`, Slovak in `locales/sk/dat
 
 - Position: standing · level: easy · dose: 2 × 10
 - Works: Quadriceps (group), Gluteus maximus · moves: Knee joint, Hip joint, Ankle joint
-- Offered for: Knee: Patellofemoral pain
+- Offered for: Knee: Patellofemoral pain; Knee: Patellar tendinopathy
 - Skip it if: It causes knee pain that lasts after you stop.
 - [ ] Reviewed
 
@@ -212,7 +229,7 @@ Corpus has 30 gentle exercises (`data/exercises.json`, Slovak in `locales/sk/dat
 
 - Position: supine · level: easy · dose: 2 × 10, hold 3 s, each side
 - Works: Rectus femoris, Vastus medialis, Vastus lateralis, Iliopsoas · moves: Hip joint
-- Offered for: Knee: Patellofemoral pain
+- Offered for: Front of thigh: Thigh strain (once it settles); Knee: Patellofemoral pain; Knee: Patellar tendinopathy
 - Skip it if: It causes pain in your lower back.
 - [ ] Reviewed
 
@@ -220,7 +237,7 @@ Corpus has 30 gentle exercises (`data/exercises.json`, Slovak in `locales/sk/dat
 
 - Position: supine · level: easy · dose: 2 reps, hold 30 s, each side
 - Works: Hamstrings, Gastrocnemius · moves: Hip joint, Knee joint
-- Offered for: Back of thigh: Cramp
+- Offered for: Back of thigh: Hamstring strain (once it settles); Back of thigh: Cramp; Back of the knee: Hamstring tendon strain (once it settles)
 - Skip it if: It brings on pain or tingling down the back of the leg.
 - [ ] Reviewed
 
@@ -228,7 +245,7 @@ Corpus has 30 gentle exercises (`data/exercises.json`, Slovak in `locales/sk/dat
 
 - Position: standing · level: easy · dose: 2 reps, hold 30 s, each side
 - Works: Quadriceps (group) · moves: Knee joint, Hip joint
-- Offered for: —
+- Offered for: Front of thigh: Thigh strain (once it settles); Knee: Patellar tendinopathy
 - Skip it if: Bending the knee fully is painful, or your balance is poor without support.
 - [ ] Reviewed
 
@@ -238,7 +255,7 @@ Corpus has 30 gentle exercises (`data/exercises.json`, Slovak in `locales/sk/dat
 
 - Position: standing · level: easy · dose: 2 × 10
 - Works: Gastrocnemius, Soleus · moves: Ankle joint, Toe joints (MTP)
-- Offered for: Calf: Achilles tendinopathy; Ankle: Ankle sprain; Heel: Achilles tendinopathy
+- Offered for: Back of the knee: Calf strain (once it settles); Shin: Shin splints; Calf: Calf strain (once it settles); Calf: Achilles tendinopathy; Ankle: Ankle sprain (once it settles); Heel: Achilles tendinopathy
 - Skip it if: It causes sharp pain in the calf or Achilles tendon.
 - [ ] Reviewed
 
@@ -246,7 +263,7 @@ Corpus has 30 gentle exercises (`data/exercises.json`, Slovak in `locales/sk/dat
 
 - Position: sitting · level: easy · dose: 10 reps, each side
 - Works: Tibialis anterior, Fibularis (peroneal) muscles, Gastrocnemius, Tibialis posterior · moves: Ankle joint, Subtalar & midfoot joints
-- Offered for: Ankle: Ankle sprain
+- Offered for: Calf: Calf strain (once it settles); Ankle: Ankle sprain (once it settles)
 - Skip it if: You have a fresh ankle injury that is very swollen or painful to move.
 - [ ] Reviewed
 
@@ -254,7 +271,7 @@ Corpus has 30 gentle exercises (`data/exercises.json`, Slovak in `locales/sk/dat
 
 - Position: standing · level: easy · dose: 2 reps, hold 30 s, each side
 - Works: Gastrocnemius, Soleus · moves: Ankle joint
-- Offered for: Calf: Cramp; Calf: Achilles tendinopathy; Heel: Plantar fasciitis; Heel: Achilles tendinopathy
+- Offered for: Back of the knee: Calf strain (once it settles); Shin: Shin splints; Calf: Calf strain (once it settles); Calf: Cramp; Calf: Achilles tendinopathy; Heel: Plantar fasciitis; Heel: Achilles tendinopathy; Heel: Sever’s disease; Heel: Heel bump and bursitis (Haglund’s)
 - Skip it if: It causes sharp pain in the calf or Achilles tendon.
 - [ ] Reviewed
 

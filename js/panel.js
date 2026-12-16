@@ -343,7 +343,7 @@ export function createPanel(graph, t, reading = [], quiz = { topics: () => [], r
       const rel = c.related?.length ? chips(graph.regionStructures({ structures: c.related, paired: r.paired, side: r.side }, side), { side: ctxSide }) : '';
       // gentle exercises, only ever under a self-care cause (the data check holds to that)
       const xs = c.urgency === 'self-care' ? (c.exercises || []).filter((id) => graph.exercises.has(id)) : [];
-      const ex = xs.length ? `<div class="cause-x"><span class="cause-x-label">${t.html('region.exercises')}</span>${exerciseChips(xs)}</div>` : '';
+      const ex = xs.length ? `<div class="cause-x"><span class="cause-x-label">${t.html(c.exercisesLater ? 'region.exercisesLater' : 'region.exercises')}</span>${exerciseChips(xs)}</div>` : '';
       return `<article class="cause"><div class="cause-head"><span class="cause-title">${esc(c.title)}${sexTag(c)}${issueLinks(c.titleEn ?? c.title, c.title)}</span><span class="urg" data-u="${esc(c.urgency)}">${esc(label('urgency', c.urgency))}</span></div><p>${esc(c.signs)}</p>${rel}${ex}</article>`;
     }).join('')}</div>`);
     if (r.redFlags?.length) h += section(t.html('region.getHelp'), flagsCard(t('region.areaFlags'), r.redFlags));

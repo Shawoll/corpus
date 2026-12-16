@@ -425,6 +425,45 @@
       ] }
     },
     {
+      "id": "adductor-squeeze", "name": "Pillow squeeze", "group": "hips", "position": "supine-knees-bent", "level": "easy",
+      "summary": "Lying on the back with a pillow between the knees, a gentle squeeze works the muscles of the inner thigh without moving the hip much.",
+      "targets": ["adductors"], "joints": ["hip"],
+      "dose": { "sets": 2, "reps": 10, "holdS": 5 },
+      "steps": [
+        "Lie on your back with your knees bent and feet flat, a folded pillow or a soft ball between your knees.",
+        "Squeeze the pillow gently with your knees and hold, breathing normally.",
+        "Relax slowly, then repeat."
+      ],
+      "tips": ["Start with a light squeeze and build up over days; it should feel like work, not pain."],
+      "avoidIf": ["It causes sharp pain in the groin or inner thigh."],
+      "motion": { "view": "front-above", "duration": 5, "frames": [
+        { "t": 0, "pose": { "thigh": { "abd": 7 } } },
+        { "t": 0.3, "pose": { "thigh": { "abd": 1 } } },
+        { "t": 0.7, "pose": { "thigh": { "abd": 1 } } },
+        { "t": 1, "pose": { "thigh": { "abd": 7 } } }
+      ] }
+    },
+    {
+      "id": "butterfly-stretch", "name": "Lying butterfly stretch", "group": "hips", "position": "supine-knees-bent", "level": "easy",
+      "summary": "Lying on the back with the soles of the feet together, the knees fall apart to stretch the inner thighs.",
+      "targets": ["adductors"], "joints": ["hip"],
+      "dose": { "reps": 2, "holdS": 30 },
+      "steps": [
+        "Lie on your back with your knees bent and feet flat.",
+        "Bring the soles of your feet together and let your knees fall slowly out to the sides.",
+        "Stop where you feel a gentle stretch in your inner thighs, and hold.",
+        "Bring your knees back together with your hands if you need to."
+      ],
+      "tips": ["Put a pillow under each knee if the stretch is too strong; you can also slide the feet further from you."],
+      "avoidIf": ["You have had a hip replacement (ask first), or it causes sharp pain in the groin."],
+      "motion": { "view": "front-above", "duration": 7, "frames": [
+        { "t": 0, "pose": {} },
+        { "t": 0.35, "pose": { "thigh": { "abd": 40, "rot": -45 }, "leg": { "flex": 30 } } },
+        { "t": 0.75, "pose": { "thigh": { "abd": 40, "rot": -45 }, "leg": { "flex": 30 } } },
+        { "t": 1, "pose": {} }
+      ] }
+    },
+    {
       "id": "sit-to-stand", "name": "Sit to stand", "group": "knees", "position": "sitting", "level": "easy",
       "summary": "Standing up from a chair and sitting back down, slowly and without the hands, strengthens the thighs and buttocks for everyday life.",
       "targets": ["@quadriceps", "gluteus-maximus", "hamstrings"], "joints": ["hip", "knee", "ankle"],

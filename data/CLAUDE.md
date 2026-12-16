@@ -70,7 +70,7 @@ The biological sex setting (Not set / Female / Male, `manifest.sexes`) filters t
 - `group` is one of the file's `groups`; `position` a key of `POSITIONS` in `js/motion.js`; `level` `easy` or `moderate`; `dose` has `reps` or `holdS` (plus optional `sets`, `perSide`).
 - `targets` lists muscles or ligaments / tendons (ids or `@group`), `joints` lists joints. They put the exercise on those structures' pages, so keep them to what it really works.
 - `motion.frames` run from `t: 0` to `t: 1` in order; each `pose` is an offset on the position's base pose, in degrees, and base + offset must stay within the rig's ranges (`tools/model3d/rig.json`). Name a segment (`thigh:right`), both sides (`thigh`) or a chain (`trunk`, `lumbar`, `thoracic`, `neck`). Look at the result in the app: the check catches impossible angles, not awkward ones.
-- Only causes with `"urgency": "self-care"` may list `exercises`. Keep the text gentle, general and conservative; `avoidIf` and the file's `stopIf` point to advice, never to a diagnosis. After changing any of it, update `docs/exercises-review.md`.
+- Only causes with `"urgency": "self-care"` may list `exercises`. Add `"exercisesLater": true` to a fresh injury (a strain), where exercise should wait a few days: its chips then read "Once the pain starts to ease". Keep the text gentle, general and conservative; `avoidIf` and the file's `stopIf` point to advice, never to a diagnosis. After changing any of it, update `docs/exercises-review.md`.
 
 ## Regions (`regions.json`)
 

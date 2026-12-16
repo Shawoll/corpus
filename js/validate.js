@@ -245,6 +245,7 @@ function exerciseProblems(graph, rigJson) {
   }
   for (const r of graph.regions.values()) {
     for (const c of r.causes || []) {
+      if (c.exercisesLater !== undefined && (c.exercisesLater !== true || !c.exercises?.length)) out.push(`Region "${r.id}": cause "${c.title}" has "exercisesLater", which needs to be true and to go with "exercises"`);
       if (!c.exercises?.length) continue;
       if (c.urgency !== 'self-care') out.push(`Region "${r.id}": cause "${c.title}" offers exercises, but only self-care causes may`);
       for (const id of c.exercises) if (!graph.exercises.has(id)) out.push(`Region "${r.id}": cause "${c.title}" offers unknown exercise "${id}"`);

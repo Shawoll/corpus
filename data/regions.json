@@ -2347,6 +2347,8 @@
           "title": "Groin strain",
           "signs": "Pain on the inner thigh after kicking, sprinting or changing direction.",
           "urgency": "self-care",
+          "exercises": ["adductor-squeeze", "butterfly-stretch"],
+          "exercisesLater": true,
           "related": [
             "adductors",
             "iliopsoas",
@@ -2440,6 +2442,8 @@
           "title": "Thigh strain",
           "signs": "A sudden pull at the front or inner thigh while sprinting, kicking or changing direction.",
           "urgency": "self-care",
+          "exercises": ["straight-leg-raise", "quad-stretch", "adductor-squeeze"],
+          "exercisesLater": true,
           "related": [
             "rectus-femoris",
             "adductors",
@@ -2519,6 +2523,8 @@
           "title": "Hamstring strain",
           "signs": "A sudden sharp pain or pull at the back of the thigh while sprinting or kicking, sometimes with bruising a day or two later.",
           "urgency": "self-care",
+          "exercises": ["glute-bridge", "hamstring-stretch"],
+          "exercisesLater": true,
           "related": [
             "hamstrings"
           ]
@@ -2618,6 +2624,7 @@
           "title": "Patellar tendinopathy",
           "signs": "Pain just below the kneecap when jumping, squatting or climbing stairs, common in jumping sports.",
           "urgency": "self-care",
+          "exercises": ["straight-leg-raise", "mini-squat", "quad-stretch"],
           "related": [
             "patellar-tendon",
             "patella"
@@ -2732,6 +2739,8 @@
           "title": "Hamstring tendon strain",
           "signs": "Pain at the inner or outer back of the knee after sprinting or kicking, worse bending the knee against resistance.",
           "urgency": "self-care",
+          "exercises": ["glute-bridge", "hamstring-stretch"],
+          "exercisesLater": true,
           "related": [
             "hamstrings"
           ]
@@ -2740,6 +2749,8 @@
           "title": "Calf strain",
           "signs": "A sudden pull at the top of the calf during a push-off, then pain on walking or rising on tiptoe.",
           "urgency": "self-care",
+          "exercises": ["heel-raise", "calf-stretch"],
+          "exercisesLater": true,
           "related": [
             "gastrocnemius"
           ]
@@ -2827,6 +2838,7 @@
           "title": "Shin splints",
           "signs": "Diffuse pain along the inner shin with running.",
           "urgency": "self-care",
+          "exercises": ["calf-stretch", "heel-raise"],
           "related": [
             "tibia",
             "tibialis-anterior",
@@ -2902,6 +2914,8 @@
           "title": "Calf strain",
           "signs": "A sudden pull or a feeling of being struck in the calf when pushing off, followed by tightness.",
           "urgency": "self-care",
+          "exercises": ["ankle-circles", "heel-raise", "calf-stretch"],
+          "exercisesLater": true,
           "related": [
             "gastrocnemius",
             "soleus"
@@ -3017,6 +3031,7 @@
           "signs": "Swelling and bruising after rolling the ankle. If you can’t take four steps or the bone is tender, get it checked.",
           "urgency": "self-care",
           "exercises": ["ankle-circles", "heel-raise"],
+          "exercisesLater": true,
           "related": [
             "ankle",
             "fibula",
@@ -3296,6 +3311,7 @@
           "title": "Sever’s disease",
           "signs": "Heel pain in an active child of about 8 to 14, worse with running and jumping, where the Achilles pulls on the growing heel bone. It settles with growth.",
           "urgency": "self-care",
+          "exercises": ["calf-stretch"],
           "related": [
             "tarsals",
             "achilles-tendon"
@@ -3321,6 +3337,7 @@
           "title": "Heel bump and bursitis (Haglund’s)",
           "signs": "A tender, sometimes red bump at the back of the heel where the shoe rubs, just below the Achilles tendon.",
           "urgency": "self-care",
+          "exercises": ["calf-stretch"],
           "related": [
             "tarsals",
             "achilles-tendon"
@@ -3749,6 +3766,7 @@
           "title": "Pain from the lower back",
           "signs": "The lower spine and the sacroiliac joints can cause an ache that is felt down at the tailbone.",
           "urgency": "self-care",
+          "exercises": ["pelvic-tilt", "knee-to-chest", "cat-cow"],
           "related": [
             "@lumbar",
             "sacroiliac",
@@ -3814,6 +3832,7 @@
           "title": "Sacroiliac joint pain",
           "signs": "One-sided pain over the dimple at the top of the buttock, worse on stairs, standing up or rolling in bed.",
           "urgency": "self-care",
+          "exercises": ["glute-bridge", "knee-to-chest"],
           "related": [
             "sacroiliac",
             "sacrum"
@@ -3824,6 +3843,7 @@
           "signs": "Aching or tightness in the buttock after running, climbing or a sudden effort, easing over days to weeks.",
           "urgency": "self-care",
           "exercises": ["glute-bridge", "clamshell"],
+          "exercisesLater": true,
           "related": [
             "gluteus-maximus",
             "gluteus-medius",

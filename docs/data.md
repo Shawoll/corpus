@@ -61,6 +61,7 @@ The data is written in English. Other languages overlay its text from `locales/<
   "causes": [{ "title": "Meniscus tear", "signs": "…", "urgency": "doctor", "related": ["knee"] }],
   "redFlags": ["…", { "text": "…", "sex": "male" }] }  // functions and redFlags items: a string or { text, sex }
 // a self-care cause can offer exercises: { "title": "Neck strain", "urgency": "self-care", "exercises": ["chin-tuck"], … }
+// a fresh injury adds "exercisesLater": true (the chips read "Once the pain starts to ease")
 
 // an exercise (data/exercises.json, beside its disclaimer, stopIf and groups)
 { "id": "glute-bridge", "name": "Bridge", "group": "hips", "position": "supine-knees-bent", "level": "easy",
