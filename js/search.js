@@ -11,6 +11,7 @@ export function createSearch({ input, list, graph, t, onChoose }) {
     if (e.kind === 'member') return `s/${id}?m=${encodeURIComponent(e.member)}`;
     if (e.kind === 'group') return `g/${id}`;
     if (e.kind === 'region') return `r/${id}`;
+    if (e.kind === 'exercise') return `x/${id}`;
     if (e.kind === 'issue') return `s/${id}`;
     return `s/${id}`;
   };

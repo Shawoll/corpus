@@ -46,6 +46,7 @@
           "title": "Tension-type headache",
           "signs": "Band-like pressure on both sides, often with stress, poor sleep, dehydration or long screen time.",
           "urgency": "self-care",
+          "exercises": ["chin-tuck", "neck-side-bend", "shoulder-rolls"],
           "related": [
             "temporalis",
             "trapezius",
@@ -507,6 +508,7 @@
           "title": "Neck strain",
           "signs": "Stiffness and pain after sleeping awkwardly, long desk work or a jolt.",
           "urgency": "self-care",
+          "exercises": ["chin-tuck", "neck-side-bend", "neck-rotation"],
           "related": [
             "@cervical",
             "sternocleidomastoid",
@@ -530,6 +532,7 @@
           "title": "Wry neck",
           "signs": "Waking with the head stuck turned to one side, painful to straighten. It usually eases within a few days to a week.",
           "urgency": "self-care",
+          "exercises": ["neck-rotation", "neck-side-bend"],
           "related": [
             "sternocleidomastoid",
             "trapezius",
@@ -540,6 +543,7 @@
           "title": "Wear in the neck",
           "signs": "Stiffness and aching that come and go with age, sometimes with grinding when you turn your head. Gentle movement helps.",
           "urgency": "self-care",
+          "exercises": ["chin-tuck", "neck-rotation"],
           "related": [
             "@cervical",
             "intervertebral"
@@ -1133,6 +1137,7 @@
           "title": "Tennis elbow",
           "signs": "Pain on the outer elbow when gripping, lifting or turning a handle.",
           "urgency": "self-care",
+          "exercises": ["wrist-extensor-stretch"],
           "related": [
             "elbow",
             "humerus",
@@ -1144,6 +1149,7 @@
           "title": "Golfer’s elbow",
           "signs": "Pain on the inner elbow with gripping.",
           "urgency": "self-care",
+          "exercises": ["wrist-flexor-stretch"],
           "related": [
             "elbow",
             "humerus",
@@ -1204,6 +1210,7 @@
           "title": "Overuse / tendon strain",
           "signs": "Aching along the forearm after repetitive gripping, typing or tools.",
           "urgency": "self-care",
+          "exercises": ["wrist-flexor-stretch", "wrist-extensor-stretch"],
           "related": [
             "forearm-flexors",
             "forearm-extensors",
@@ -2359,6 +2366,7 @@
           "title": "Outer hip pain (gluteal tendinopathy)",
           "signs": "Pain on the outer hip, worse lying on that side or climbing stairs.",
           "urgency": "self-care",
+          "exercises": ["clamshell", "glute-bridge"],
           "related": [
             "femur",
             "gluteus-medius",
@@ -2539,6 +2547,7 @@
           "title": "Cramp",
           "signs": "A brief, hard tightening of the muscle, often at night or during exercise.",
           "urgency": "self-care",
+          "exercises": ["hamstring-stretch"],
           "related": [
             "hamstrings"
           ]
@@ -2598,6 +2607,7 @@
           "title": "Patellofemoral pain",
           "signs": "Ache around the kneecap on stairs, squatting or after sitting.",
           "urgency": "self-care",
+          "exercises": ["straight-leg-raise", "mini-squat", "clamshell"],
           "related": [
             "patella",
             "knee",
@@ -2646,6 +2656,7 @@
           "title": "IT band syndrome",
           "signs": "Sharp pain on the outer knee in runners and cyclists, worse going downhill.",
           "urgency": "self-care",
+          "exercises": ["clamshell", "glute-bridge"],
           "related": [
             "tensor-fasciae-latae",
             "iliotibial-band"
@@ -2900,6 +2911,7 @@
           "title": "Cramp",
           "signs": "Brief, intense tightening, often at night.",
           "urgency": "self-care",
+          "exercises": ["calf-stretch"],
           "related": [
             "gastrocnemius",
             "soleus"
@@ -2909,6 +2921,7 @@
           "title": "Achilles tendinopathy",
           "signs": "Pain and stiffness in the tendon just above the heel, worst in the morning or at the start of exercise.",
           "urgency": "self-care",
+          "exercises": ["heel-raise", "calf-stretch"],
           "related": [
             "achilles-tendon",
             "gastrocnemius",
@@ -3003,6 +3016,7 @@
           "title": "Ankle sprain",
           "signs": "Swelling and bruising after rolling the ankle. If you can’t take four steps or the bone is tender, get it checked.",
           "urgency": "self-care",
+          "exercises": ["ankle-circles", "heel-raise"],
           "related": [
             "ankle",
             "fibula",
@@ -3253,6 +3267,7 @@
           "title": "Plantar fasciitis",
           "signs": "Sharp pain under the heel with the first steps in the morning or after sitting, easing as you walk.",
           "urgency": "self-care",
+          "exercises": ["calf-stretch"],
           "related": [
             "plantar-fascia",
             "tarsals"
@@ -3262,6 +3277,7 @@
           "title": "Achilles tendinopathy",
           "signs": "Pain and stiffness in the cord above the heel, worst in the morning or at the start of exercise.",
           "urgency": "self-care",
+          "exercises": ["heel-raise", "calf-stretch"],
           "related": [
             "achilles-tendon",
             "gastrocnemius",
@@ -3364,6 +3380,7 @@
           "title": "Postural strain",
           "signs": "Aching between the shoulder blades after long sitting.",
           "urgency": "self-care",
+          "exercises": ["scapular-squeeze", "doorway-chest-stretch", "open-book", "chin-tuck"],
           "related": [
             "@thoracic",
             "trapezius",
@@ -3474,6 +3491,7 @@
           "title": "Muscle strain",
           "signs": "Aching or sharp pain beside the spine after lifting, twisting or long sitting, worse with some movements. Staying active helps.",
           "urgency": "self-care",
+          "exercises": ["open-book", "cat-cow"],
           "related": [
             "erector-spinae",
             "latissimus-dorsi",
@@ -3581,6 +3599,7 @@
           "title": "Lower back pain",
           "signs": "Pain and stiffness after lifting, bending or nothing in particular. Usually settles within weeks, and staying active helps.",
           "urgency": "self-care",
+          "exercises": ["pelvic-tilt", "knee-to-chest", "lower-trunk-rotation", "cat-cow", "glute-bridge"],
           "related": [
             "@lumbar",
             "erector-spinae",
@@ -3602,6 +3621,7 @@
           "title": "Sacroiliac joint pain",
           "signs": "One-sided low-back and buttock pain, worse on stairs or rolling in bed.",
           "urgency": "self-care",
+          "exercises": ["glute-bridge", "knee-to-chest"],
           "related": [
             "sacroiliac"
           ]
@@ -3781,6 +3801,7 @@
           "title": "Piriformis syndrome",
           "signs": "A deep ache in the middle of the buttock, worse sitting or on stairs, sometimes with tingling down the back of the thigh.",
           "urgency": "self-care",
+          "exercises": ["figure-four-stretch", "clamshell"],
           "related": [
             "piriformis",
             "sciatic-nerve",
@@ -3802,6 +3823,7 @@
           "title": "Gluteal muscle strain",
           "signs": "Aching or tightness in the buttock after running, climbing or a sudden effort, easing over days to weeks.",
           "urgency": "self-care",
+          "exercises": ["glute-bridge", "clamshell"],
           "related": [
             "gluteus-maximus",
             "gluteus-medius",

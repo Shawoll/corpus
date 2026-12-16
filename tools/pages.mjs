@@ -7,6 +7,7 @@
 //   <lang>/pain/<region>.html    a "Where does it hurt?" area
 //   <lang>/anatomy/<id>.html     a structure or joint (both sides on one page)
 //   <lang>/group/<id>.html       a group
+//   <lang>/exercise/<id>.html    an exercise (its text; the motion plays only in the app)
 // Each page's text is the app's own panel (js/panel.js), rendered here with its buttons turned into links between the
 // pages, and it links to the same place on the interactive map. Rerun it after changing data/, locales/ or panel.js;
 // `node tools/pages.mjs --check` (run by CI) exits 1 when the pages on disk are out of date.
@@ -35,7 +36,8 @@ if (!/^https:\/\/.+\/$/.test(SITE || '')) throw new Error('data/manifest.json ne
 const layers = await Promise.all(manifest.layers.map(async (l) => ({ ...l, data: await json(l.data) })));
 const links = (await Promise.all((manifest.links || []).map(json))).flatMap((f) => f.links || []);
 const regions = manifest.regions ? await json(manifest.regions.data) : { regions: [] };
-const rawEn = { layers, links, linkTypes: manifest.linkTypes, regions };
+const exercises = manifest.exercises ? await json(manifest.exercises.data) : null;
+const rawEn = { layers, links, linkTypes: manifest.linkTypes, regions, ...(exercises ? { exercises } : {}) };
 const sexes = (manifest.sexes?.length ? manifest.sexes : [{ id: 'none' }]).map((s) => s.id);
 // drafts aren't offered to browsers, so they get no pages either
 const languages = (manifest.languages?.length ? manifest.languages : [{ id: 'en' }]).filter((L) => !L.draft);
@@ -47,6 +49,7 @@ const KINDS = {
   anatomy: (id) => `#/s/${encodeURIComponent(id)}`,
   group: (id) => `#/g/${encodeURIComponent(id)}`,
   pain: (id) => `#/r/${encodeURIComponent(id)}`,
+  exercise: (id) => `#/x/${encodeURIComponent(id)}`,
 };
 const pagePath = (kind, id) => (kind ? `${kind}/${id}.html` : 'index.html');
 
@@ -59,7 +62,9 @@ function linkify(html, base) {
     if (kind === 's') return `${base}${pagePath('anatomy', id2)}`;
     if (kind === 'g') return `${base}${pagePath('group', id2)}`;
     if (kind === 'r') return `${base}${pagePath('pain', id2)}`;
+    if (kind === 'x') return `${base}${pagePath('exercise', id2)}`;
     if (kind === 'hurt') return `${base}index.html#pain`;
+    if (kind === 'exercises') return `${base}index.html#exercises`;
     return `${base}index.html`;
   };
   let out = html
@@ -142,7 +147,7 @@ async function pagesFor(L) {
     ${langNav}
   </header>
   <main id="content" class="page-main">
-    <p class="page-open"><a href="${esc(app)}">${t.html(kind ? 'page.open' : 'page.openHome')}<span aria-hidden="true"> →</span></a></p>
+    <p class="page-open"><a href="${esc(app)}">${t.html(kind === 'exercise' ? 'page.openExercise' : kind ? 'page.open' : 'page.openHome')}<span aria-hidden="true"> →</span></a></p>
     <div class="panel-inner">${linkify(body, base)}</div>
   </main>
   <footer class="page-foot">
@@ -199,7 +204,20 @@ async function pagesFor(L) {
     });
   }
 
-  // the list of every page: the areas, then each layer's groups with their structures, then its joints
+  // exercises: the text of each (the panel leaves the player out with no player given)
+  const exerciseIds = [...new Set(graphs.flatMap(({ graph }) => [...graph.exercises.keys()]))];
+  for (const id of exerciseIds) {
+    const { sex, graph } = holders((g) => g.exercises.has(id))[0];
+    const x = graph.exercises.get(id);
+    page({
+      kind: 'exercise', id, route: KINDS.exercise(id),
+      title: t('page.title.exercise', { name: x.name }),
+      desc: clip(x.summary),
+      body: inner(render(sex, { view: 'exercise', id })),
+    });
+  }
+
+  // the list of every page: the areas, the exercises, then each layer's groups with their structures, then its joints
   const chip = (kind, id, name) => `<a class="chip" href="${esc(pagePath(kind, id))}">${esc(name)}</a>`;
   const first = (get) => graphs.map(({ graph }) => get(graph)).find(Boolean);
   const neutral = graphs[0].graph;
@@ -210,6 +228,13 @@ async function pagesFor(L) {
     return items.length ? `<div><h4>${t.html(`regionGroup.${gid}`)}</h4><div class="chips">${items.map((id) => chip('pain', id, first((g) => g.regions.get(id)).name)).join('')}</div></div>` : '';
   }).join('');
   body += `<h2 class="page-h2" id="pain">${t.html('region.hurt')}</h2><div class="region-list">${areas}</div>`;
+  if (exerciseIds.length) {
+    const xs = [...neutral.exerciseGroups.values()].map((g) => {
+      const items = exerciseIds.filter((id) => first((gr) => gr.exercises.get(id))?.group === g.id);
+      return items.length ? `<div><h4>${esc(g.name)}</h4><div class="chips">${items.map((id) => chip('exercise', id, first((gr) => gr.exercises.get(id)).name)).join('')}</div></div>` : '';
+    }).join('');
+    body += `<h2 class="page-h2" id="exercises">${t.html('exercise.title')}</h2><div class="region-list">${xs}</div>`;
+  }
   body += `<h2 class="page-h2">${t.html('page.anatomy')}</h2>`;
   // the layers in Browse's order (the top of the drawing first); a group that exists for one sex only says which
   const sexOf = (gid) => { const hs = holders((g) => g.group(gid)); return hs[0].sex === sexes[0] ? '' : hs.length === 1 ? hs[0].sex : ''; };

@@ -1,0 +1,60 @@
+{
+  "about": "The rig that moves the 3D body for the exercises (drawing tool input; tools/model3d/rig.py reads it, build.py writes assets/3d/rig.json). Each segment is a rigid set of bones (Corpus bone ids; a paired segment takes the same side's bones, a midline one both sides') with a parent and a pivot where it turns. A pivot is found from two bones: 'contact' is where they come closest (one point, or the mean of every place they touch with \"many\"); 'mid' is halfway between their centres (the vertebrae); 'sphere' fits a sphere to the named bone's surface within r metres of the contact (the femoral head, the condyles). Axes name the body axis each motion turns about and its sign, chosen so a positive angle is the anatomical motion, given for the right side (the left side is mirrored): flex is flexion (the ankle's is dorsiflexion), abd abduction (the shoulder girdle's is elevation, the wrist's radial deviation), rot internal rotation (the shoulder girdle's is protraction, the forearm's pronation, turning the whole forearm, the foot's inversion), hab horizontal abduction (the arm, raised, moving back; applied last, about the vertical); the trunk and neck bend forward, bend to the right and turn to the right. range: the allowed angles in degrees. A chain spreads one motion over several segments by weight (the trunk bending forward). The body frame: Y up, metres, facing +Z, the body's right at x < 0.",
+  "segments": [
+    { "id": "pelvis", "bones": ["hip-bone", "sacrum", "coccyx"] },
+    { "id": "l5", "parent": "pelvis", "bones": ["l5"], "pivot": { "mid": ["l5", "sacrum"] } },
+    { "id": "l4", "parent": "l5", "bones": ["l4"], "pivot": { "mid": ["l4", "l5"] } },
+    { "id": "l3", "parent": "l4", "bones": ["l3"], "pivot": { "mid": ["l3", "l4"] } },
+    { "id": "l2", "parent": "l3", "bones": ["l2"], "pivot": { "mid": ["l2", "l3"] } },
+    { "id": "l1", "parent": "l2", "bones": ["l1"], "pivot": { "mid": ["l1", "l2"] } },
+    { "id": "thorax-lower", "parent": "l1", "bones": ["t12", "t11", "t10", "t9", "rib-12", "rib-11", "rib-10", "rib-9"], "pivot": { "mid": ["t12", "l1"] } },
+    { "id": "thorax-middle", "parent": "thorax-lower", "bones": ["t8", "t7", "t6", "t5", "rib-8", "rib-7", "rib-6", "rib-5", "sternum"], "pivot": { "mid": ["t8", "t9"] } },
+    { "id": "thorax-upper", "parent": "thorax-middle", "bones": ["t4", "t3", "t2", "t1", "rib-4", "rib-3", "rib-2", "rib-1"], "pivot": { "mid": ["t4", "t5"] } },
+    { "id": "c7", "parent": "thorax-upper", "bones": ["c7"], "pivot": { "mid": ["c7", "t1"] } },
+    { "id": "c6", "parent": "c7", "bones": ["c6"], "pivot": { "mid": ["c6", "c7"] } },
+    { "id": "c5", "parent": "c6", "bones": ["c5"], "pivot": { "mid": ["c5", "c6"] } },
+    { "id": "c4", "parent": "c5", "bones": ["c4"], "pivot": { "mid": ["c4", "c5"] } },
+    { "id": "c3", "parent": "c4", "bones": ["c3", "hyoid"], "pivot": { "mid": ["c3", "c4"] } },
+    { "id": "c2", "parent": "c3", "bones": ["c2"], "pivot": { "mid": ["c2", "c3"] } },
+    { "id": "c1", "parent": "c2", "bones": ["c1"], "pivot": { "contact": ["c1", "c2"] } },
+    { "id": "head", "parent": "c1", "bones": ["frontal", "parietal", "temporal", "occipital", "sphenoid", "ethmoid", "nasal", "maxilla", "zygomatic", "lacrimal", "palatine", "inferior-concha", "vomer", "mandible", "ossicles"], "pivot": { "contact": ["occipital", "c1"], "many": true } },
+
+    { "id": "shoulder", "paired": true, "parent": "thorax-upper", "bones": ["clavicle", "scapula"], "pivot": { "contact": ["clavicle", "sternum"] },
+      "axes": { "abd": "z-", "rot": "y+" }, "range": { "abd": [-10, 40], "rot": [-25, 25] } },
+    { "id": "arm", "paired": true, "parent": "shoulder", "bones": ["humerus"], "pivot": { "sphere": "humerus", "contact": ["humerus", "scapula"], "r": 0.028 },
+      "axes": { "hab": "y-", "flex": "x-", "abd": "z-", "rot": "y+" }, "range": { "hab": [-50, 130], "flex": [-60, 180], "abd": [-30, 180], "rot": [-90, 90] } },
+    { "id": "forearm", "paired": true, "parent": "arm", "bones": ["radius", "ulna"], "pivot": { "sphere": "humerus", "contact": ["humerus", "ulna"], "r": 0.022 },
+      "axes": { "flex": "x-", "rot": "y+" }, "range": { "flex": [0, 145], "rot": [-10, 160] } },
+    { "id": "hand", "paired": true, "parent": "forearm", "bones": ["carpals", "metacarpals", "hand-phalanges"], "pivot": { "contact": ["radius", "carpals"] },
+      "axes": { "flex": "x-", "abd": "z-" }, "range": { "flex": [-85, 80], "abd": [-30, 20] } },
+    { "id": "thigh", "paired": true, "parent": "pelvis", "bones": ["femur"], "pivot": { "sphere": "femur", "contact": ["femur", "hip-bone"], "r": 0.026 },
+      "axes": { "flex": "x-", "abd": "z-", "rot": "y+" }, "range": { "flex": [-25, 130], "abd": [-30, 50], "rot": [-45, 45] } },
+    { "id": "leg", "paired": true, "parent": "thigh", "bones": ["tibia", "fibula", "patella"], "pivot": { "sphere": "femur", "contact": ["femur", "tibia"], "r": 0.028 },
+      "axes": { "flex": "x+" }, "range": { "flex": [0, 145] } },
+    { "id": "foot", "paired": true, "parent": "leg", "bones": ["tarsals", "metatarsals", "foot-phalanges"], "pivot": { "sphere": "tarsals", "contact": ["tibia", "tarsals"], "r": 0.022 },
+      "axes": { "flex": "x-", "rot": "z+" }, "range": { "flex": [-50, 25], "rot": [-20, 35] } }
+  ],
+  "spine": { "axes": { "flex": "x+", "abd": "z+", "rot": "y-" } },
+  "chains": {
+    "trunk": {
+      "about": "The lumbar and thoracic spine: flexion mostly from the lower back, turning mostly from the thoracic spine.",
+      "segments": { "l5": 0.13, "l4": 0.13, "l3": 0.12, "l2": 0.11, "l1": 0.11, "thorax-lower": 0.14, "thorax-middle": 0.13, "thorax-upper": 0.13 },
+      "rot": { "l5": 0.02, "l4": 0.02, "l3": 0.03, "l2": 0.03, "l1": 0.05, "thorax-lower": 0.3, "thorax-middle": 0.3, "thorax-upper": 0.25 },
+      "range": { "flex": [-30, 90], "abd": [-35, 35], "rot": [-45, 45] }
+    },
+    "lumbar": {
+      "segments": { "l5": 0.22, "l4": 0.22, "l3": 0.2, "l2": 0.18, "l1": 0.18 },
+      "range": { "flex": [-25, 55], "abd": [-25, 25], "rot": [-10, 10] }
+    },
+    "thoracic": {
+      "segments": { "thorax-lower": 0.36, "thorax-middle": 0.33, "thorax-upper": 0.31 },
+      "range": { "flex": [-15, 40], "abd": [-20, 20], "rot": [-40, 40] }
+    },
+    "neck": {
+      "about": "The cervical spine and the head on it.",
+      "segments": { "c7": 0.1, "c6": 0.13, "c5": 0.14, "c4": 0.14, "c3": 0.13, "c2": 0.1, "c1": 0.06, "head": 0.2 },
+      "rot": { "c7": 0.05, "c6": 0.07, "c5": 0.08, "c4": 0.08, "c3": 0.08, "c2": 0.1, "c1": 0.5, "head": 0.04 },
+      "range": { "flex": [-60, 60], "abd": [-45, 45], "rot": [-80, 80] }
+    }
+  }
+}

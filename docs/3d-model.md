@@ -34,6 +34,14 @@ The source files are large and not in the repository. To rebuild:
 
 `generated.py` draws simple shapes for what the source lacks: tubes for ducts, nerves and tendons, and sacs and folds for the breasts, the scrotum and the female reproductive organs. Each recipe places its shape against source meshes (bones, the bladder, veins…). Stand-ins are marked in the model, and the app says "drawn as a simple shape" when one is selected. A recipe can return one mesh per sex for an id both have (the breast), and `SHELL` marks the ones drawn see-through.
 
+## Exercises: the rig
+
+The exercises play on the real skeleton, and every other layer bends with it (linear blend skinning). `tools/model3d/rig.json` (hand-written) cuts the skeleton into 31 segments (the pelvis, each lumbar and cervical vertebra, three thoracic blocks with their ribs, the head, and each side's shoulder girdle, arm, forearm, hand, thigh, leg and foot), each with a parent, a pivot (between two bones' centres, where two bones meet, or the centre of a sphere fitted to a joint's head: hip, shoulder, elbow, knee, ankle), its axes (flexion, abduction, rotation, and horizontal abduction for the arm, positive for the anatomical motion, mirrored on the left) and ranges in degrees. Chains (`trunk`, `lumbar`, `thoracic`, `neck`) share one motion out over several segments.
+
+`rig.py` turns that into `assets/3d/rig.json` and gives every vertex of every mesh a `_RIG` attribute: up to two segments and their weights. A bone follows its own segment rigidly. Anything else follows the nearest bones (by distance to sampled bone points) among the segments it attaches to (a muscle's origin and insertion, a ligament's attachments, and the segments between them), or among all the segments on its side when it attaches to fewer than two (organs, vessels, nerves, the platysma). A vertex on the parent's side of a joint is pushed off the child segment, so the neck below the skull doesn't swing with the head. Joint markers each follow one segment.
+
+In the app, `js/motion.js` (pure) turns an exercise's keyframes into each segment's rotation: a frame is `{ t, pose: { <segment, segment:side, paired name or chain>: { flex, abd, rot, hab } }, root?: { flex, abd, rot } }`, added to its starting position's pose (`POSITIONS`: standing, sitting, lying on the back with or without the knees bent, on the front, on the side, on all fours, kneeling) and eased between frames. `model3d.js` makes the meshes `SkinnedMesh`es on the first play, keeps the `anchor` segments (the feet, by default) in place, rests the lowest bone on the floor, frames the whole movement from the exercise's `view` (or an `[x, y, z]` direction), and draws a faint floor and, for sitting, a see-through chair. Taps still pick while it moves. The data check runs every frame against the rig's ranges.
+
 ## What else the build makes
 
 - **Joint markers** in `skeleton.glb`, placed where the member bones of each joint meet.

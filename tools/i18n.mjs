@@ -2,7 +2,7 @@
 // Translation helper (docs/i18n.md), from the repository root (Node 22+, no packages):
 //   node tools/i18n.mjs status <lang>            what is translated, per file
 //   node tools/i18n.mjs todo <lang> [file]       the English still to translate, in the overlay's shape (stdout):
-//                                                file is ui, manifest, regions, links or a layer id (skeleton…)
+//                                                file is ui, manifest, regions, exercises, links or a layer id (skeleton…)
 //   node tools/i18n.mjs snapshot <lang>          record the English of every translated string in
 //                                                locales/<lang>/source.json, so the data check can spot stale ones
 import { readFile, writeFile } from 'node:fs/promises';
@@ -19,7 +19,8 @@ if (!cmd || !id || !languages.some((l) => l.id === id) || id === languages[0]?.i
 }
 const layers = await Promise.all(manifest.layers.map(async (l) => ({ ...l, data: await json(l.data) })));
 const links = (await Promise.all((manifest.links || []).map(json))).flatMap((f) => f.links || []);
-const raw = { layers, links, linkTypes: manifest.linkTypes, regions: manifest.regions ? await json(manifest.regions.data) : { regions: [] } };
+const raw = { layers, links, linkTypes: manifest.linkTypes, regions: manifest.regions ? await json(manifest.regions.data) : { regions: [] },
+  ...(manifest.exercises ? { exercises: await json(manifest.exercises.data) } : {}) };
 const enUi = await json(languages[0].ui);
 const lang = await loadLang(manifest, id, json);
 const units = textUnits(manifest, raw);

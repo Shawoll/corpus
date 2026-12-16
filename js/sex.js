@@ -1,12 +1,13 @@
 // Biological sex: any object in the data may carry "sex": "female" | "male"; an object without one applies to both.
 // forSex() returns filtered copies of the raw data for one setting ("none", "female" or "male"), so the app and the
 // data check build one ordinary Graph per sex and graph.js knows nothing about it.
-//   - entity arrays (structures, joints, groups, links, regions): a tagged entry is kept only for its own sex,
+//   - entity arrays (structures, joints, groups, links, regions, exercises): a tagged entry is kept only for its own sex,
 //     so with "none" every sex-specific structure is left out (nothing sex-specific is drawn or listed);
 //   - every other array (issues, causes, members, functions, redFlags, sexNotes…): a tagged item is dropped only for
 //     the other sex, so with "none" sex-specific text still shows (urgent causes are never hidden);
-//   - references (from, to, structures, related and every link type's field) to an id or @group that no kept entry
-//     brings back are removed, so shared lists like the iliac artery's "supplies" need no per-sex copies.
+//   - references (from, to, structures, related, an exercise's targets and joints, a cause's exercises and every link
+//     type's field) to an id or @group that no kept entry brings back are removed, so shared lists like the iliac
+//     artery's "supplies" need no per-sex copies.
 // Two entries may share an id when each has a different sex (the female and male breast): only one survives.
 import { parseKey } from './graph.js';
 
@@ -15,8 +16,8 @@ const tag = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x.sex : un
 const keepEntity = (x, sex) => !tag(x) || tag(x) === sex;
 const keepText = (x, sex) => !tag(x) || sex === 'none' || tag(x) === sex;
 
-export function forSex({ layers, links = [], regions = { regions: [] }, linkTypes = {} }, sex) {
-  const refFields = new Set(['from', 'to', 'structures', 'related', ...Object.values(linkTypes).map((t) => t.field).filter(Boolean)]);
+export function forSex({ layers, links = [], regions = { regions: [] }, linkTypes = {}, exercises = null }, sex) {
+  const refFields = new Set(['from', 'to', 'structures', 'related', 'targets', 'joints', 'exercises', ...Object.values(linkTypes).map((t) => t.field).filter(Boolean)]);
   // ids (structures, joints) and groups before and after filtering: "gone" ones no kept variant brings back
   const all = { ids: new Set(), groups: new Set() }, kept = { ids: new Set(), groups: new Set() };
   for (const L of layers) {
@@ -29,6 +30,7 @@ export function forSex({ layers, links = [], regions = { regions: [] }, linkType
       if (keepEntity(g, sex)) kept.groups.add(g.id);
     }
   }
+  for (const x of exercises?.exercises || []) { all.ids.add(x.id); if (keepEntity(x, sex)) kept.ids.add(x.id); }
   const gone = (r) => {
     if (typeof r !== 'string') return false;
     if (r.startsWith('@')) { const g = r.slice(1); return all.groups.has(g) && !kept.groups.has(g); }
@@ -57,6 +59,7 @@ export function forSex({ layers, links = [], regions = { regions: [] }, linkType
     links: entities(links),
     regions: { ...clean({ ...regions, regions: undefined }), regions: entities(regions.regions) },
     linkTypes,
+    ...(exercises ? { exercises: { ...clean({ ...exercises, exercises: undefined, groups: undefined }), groups: entities(exercises.groups), exercises: entities(exercises.exercises) } } : {}),
   };
 }
 
@@ -74,5 +77,6 @@ export function sexTagProblems(raw) {
   for (const L of raw.layers) walk(L.data, L.id);
   walk(raw.links, 'links');
   walk(raw.regions, 'regions');
+  if (raw.exercises) walk(raw.exercises, 'exercises');
   return out;
 }

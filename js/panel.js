@@ -25,8 +25,10 @@ const EXT_ICON = '<svg class="ext-ico" width="9" height="9" viewBox="0 0 10 10" 
 
 // t: js/i18n.js's createT() for the current language; reading: the manifest's "reading" list (free outside sources
 // searched from a page: [{ id, name, url with {q}, lang: { <lang>: url }, on: [structure | group | region | issue] }]);
-// quiz: { topics(st) → [{ id, name, best }], round } from main.js, for the quiz's pages (st.quiz, see js/quiz.js)
-export function createPanel(graph, t, reading = [], quiz = { topics: () => [], round: 10 }) {
+// quiz: { topics(st) → [{ id, name, best }], round } from main.js, for the quiz's pages (st.quiz, see js/quiz.js);
+// player: { can3d() → whether the 3D view can play an exercise, reduced() → prefers reduced motion } from main.js, or
+// null where nothing can play (tools/pages.mjs's plain pages), which leaves the player controls out
+export function createPanel(graph, t, reading = [], quiz = { topics: () => [], round: 10 }, player = null) {
   // a label for an enum value (a bone's kind, a joint's class…) from ui.json, else the value itself
   const label = (key, v) => { const s = t(`${key}.${v}`); return s === `${key}.${v}` ? cap(v) : s; };
   // with no biological sex chosen, sex-specific text is still shown, tagged "female" / "male"
@@ -296,6 +298,9 @@ export function createPanel(graph, t, reading = [], quiz = { topics: () => [], r
       const inh = graph.inheritedIssues(n);
       if (inh) h += section(`${t.html('panel.commonIssues')} <span class="issues-from">· ${esc(inh.group.name)}</span>`, issuesList(inh.issues));
     }
+    // the exercises that work this muscle or move this joint (either side)
+    const xs = graph.exercisesFor(graph.keysFor(n.id, null));
+    if (xs.length) h += section(t.html('panel.exercises'), `<p class="section-note">${t.html('panel.exercisesNote')}</p>${exerciseChips(xs)}`);
     h += readingSection('structure', n.nameEn ?? n.name, n.name);
     h += disclaimer();
     return h;
@@ -336,7 +341,10 @@ export function createPanel(graph, t, reading = [], quiz = { topics: () => [], r
     h += section(t.html('region.inArea'), chips(graph.regionStructures(r, side), { side: ctxSide }));
     h += section(t.html('region.causes'), `<div class="causes">${r.causes.map((c) => {
       const rel = c.related?.length ? chips(graph.regionStructures({ structures: c.related, paired: r.paired, side: r.side }, side), { side: ctxSide }) : '';
-      return `<article class="cause"><div class="cause-head"><span class="cause-title">${esc(c.title)}${sexTag(c)}${issueLinks(c.titleEn ?? c.title, c.title)}</span><span class="urg" data-u="${esc(c.urgency)}">${esc(label('urgency', c.urgency))}</span></div><p>${esc(c.signs)}</p>${rel}</article>`;
+      // gentle exercises, only ever under a self-care cause (the data check holds to that)
+      const xs = c.urgency === 'self-care' ? (c.exercises || []).filter((id) => graph.exercises.has(id)) : [];
+      const ex = xs.length ? `<div class="cause-x"><span class="cause-x-label">${t.html('region.exercises')}</span>${exerciseChips(xs)}</div>` : '';
+      return `<article class="cause"><div class="cause-head"><span class="cause-title">${esc(c.title)}${sexTag(c)}${issueLinks(c.titleEn ?? c.title, c.title)}</span><span class="urg" data-u="${esc(c.urgency)}">${esc(label('urgency', c.urgency))}</span></div><p>${esc(c.signs)}</p>${rel}${ex}</article>`;
     }).join('')}</div>`);
     if (r.redFlags?.length) h += section(t.html('region.getHelp'), flagsCard(t('region.areaFlags'), r.redFlags));
     h += section(t.html('region.generalFlags'), flagsCard(t('region.callNow'), graph.regionsData.redFlags || [], false));
@@ -483,6 +491,87 @@ export function createPanel(graph, t, reading = [], quiz = { topics: () => [], r
     return h;
   }
 
+  // ------------------------------------------------------------ exercises (#/exercises, #/x/<id>; data/exercises.json)
+  // The player's controls carry data-x-* for main.js, which plays the motion on the 3D skeleton (js/model3d.js) and
+  // keeps the play button and the slider in step with it (they are not re-rendered while it plays).
+  const xd = () => graph.exercisesData;
+  const xKeys = (id) => graph.exerciseTargets(id).join(' ');
+  function exerciseChips(ids) {
+    return `<div class="chips">${ids.map((id) => `<button class="chip x-chip" data-nav="x/${encodeURIComponent(id)}" data-keys="${xKeys(id)}"><span class="x-ico" aria-hidden="true"></span>${esc(graph.exercises.get(id).name)}</button>`).join('')}</div>`;
+  }
+  function dose(d = {}) {
+    const parts = [];
+    if (d.sets && d.reps) parts.push(t('exercise.setsReps', { sets: d.sets, n: d.reps }));
+    else if (d.reps) parts.push(t('exercise.reps', { n: d.reps }));
+    else if (d.sets) parts.push(t('exercise.sets', { n: d.sets }));
+    if (d.holdS) parts.push(t('exercise.hold', { n: d.holdS }));
+    if (d.perSide) parts.push(t('exercise.perSide'));
+    return parts.join(' · ');
+  }
+  const xLevel = (x) => label('exercise.level', x.level);
+  const xPosition = (x) => label('exercise.position', x.position);
+  const xIds = (keys) => [...new Set(keys.map((k) => parseKey(k).id))];
+  // the causes in "Where does it hurt?" that suggest an exercise: [{ region, cause }]
+  const causesOf = (id) => [...graph.regions.values()].flatMap((r) => (r.causes || []).filter((c) => c.exercises?.includes(id)).map((c) => ({ r, c })));
+  const PLAY_ICON = '<svg class="pl-ico" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path class="pl-tri" d="M5 3.2v9.6L12.6 8z" fill="currentColor"/><path class="pl-bars" d="M4.6 3h2.4v10H4.6zM9 3h2.4v10H9z" fill="currentColor"/></svg>';
+  function playerControls(x) {
+    if (!player) return '';
+    if (player.can3d && !player.can3d()) return '';
+    if (st3d) {
+      return `<div class="player" role="group" aria-label="${t.html('exercise.player')}">`
+        + `<button type="button" class="pl-play" data-x-play aria-pressed="false">${PLAY_ICON}<span class="pl-label">${t.html('exercise.play')}</span></button>`
+        + `<button type="button" class="pl-btn" data-x-step="-1" aria-label="${t.html('exercise.prev')}" title="${t.html('exercise.prev')}"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`
+        + `<input type="range" class="pl-seek" data-x-seek min="0" max="1000" step="1" value="0" aria-label="${t.html('exercise.seek')}">`
+        + `<button type="button" class="pl-btn" data-x-step="1" aria-label="${t.html('exercise.next')}" title="${t.html('exercise.next')}"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`
+        + `<button type="button" class="pl-btn pl-slow" data-x-slow aria-pressed="false" title="${t.html('exercise.slowTitle')}">${t.html('exercise.slow')}</button>`
+        + '</div>'
+        + (player.reduced?.() ? `<p class="section-note">${t.html('exercise.reducedNote')}</p>` : '');
+    }
+    return `<div class="note-card x-2d"><span>${t.html('exercise.note2d')}</span><button type="button" class="pl-play" data-x-3d>${PLAY_ICON}<span>${t.html('exercise.play3d')}</span></button></div>`;
+  }
+  let st3d = false;
+  function exerciseView(route, st) {
+    const x = graph.exercises.get(route.id);
+    if (!x) return notFound();
+    st3d = st.view === '3d';
+    const g = graph.exerciseGroups.get(x.group);
+    let h = `<button class="crumb" data-nav="exercises">${t.html('exercise.all')}</button>`;
+    h += eyebrow([t.html('exercise.eyebrow'), esc(g?.name)]);
+    h += `<h2 class="title">${esc(x.name)}</h2>`;
+    h += facts([[t('fact.position'), xPosition(x)], [t('fact.level'), xLevel(x)], [t('fact.dose'), dose(x.dose)]]);
+    h += `<p class="summary">${esc(x.summary)}</p>`;
+    h += playerControls(x);
+    h += section(t.html('exercise.howTo'), `<ol class="x-steps">${x.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`);
+    if (x.tips?.length) h += section(t.html('exercise.tips'), `<ul class="issues">${x.tips.map((s) => `<li><span>${esc(s)}</span></li>`).join('')}</ul>`);
+    h += section(t.html('exercise.works'), chips(xIds(graph.exerciseTargets(x.id)), { typeLevel: true }));
+    h += section(t.html('exercise.moves'), chips(xIds(graph.exerciseJoints(x.id)), { typeLevel: true }));
+    const helps = causesOf(x.id);
+    if (helps.length) {
+      h += section(t.html('exercise.helps'), `<p class="section-note">${t.html('exercise.helpsNote')}</p><ul class="x-helps">${helps.map(({ r, c }) => `<li><button class="chip" data-nav="r/${encodeURIComponent(r.id)}" data-rkeys="${graph.regionKeys(r.id).join(' ')}">${esc(r.name)}</button><span>${esc(c.title)}</span></li>`).join('')}</ul>`);
+    }
+    if (x.avoidIf?.length) h += section(t.html('exercise.avoid'), flagsCard(t('exercise.avoidIf'), x.avoidIf, false));
+    if (xd().stopIf?.length) h += section(t.html('exercise.stop'), flagsCard(t('exercise.stopIf'), xd().stopIf, false));
+    h += readingSection('exercise', x.nameEn ?? x.name, x.name);
+    h += xDisclaimer();
+    return h;
+  }
+  const xDisclaimer = () => `<p class="disclaimer">${esc(xd().disclaimer || graph.regionsData.disclaimer || t('panel.disclaimerFallback'))} ${esc(graph.regionsData.emergency || '')}</p>`;
+  function exercisesHome(st) {
+    let h = eyebrow([t.html('exercise.eyebrow')]);
+    h += `<h2 class="title">${t.html('exercise.title')}</h2>`;
+    h += `<p class="summary">${t.html('exercise.summary')}</p>`;
+    if (player && (!player.can3d || player.can3d())) h += `<div class="note-card">${t.html(st.view === '3d' ? 'exercise.homeNote3d' : 'exercise.homeNote2d')}</div>`;
+    const lists = [...graph.exerciseGroups.values()].map((g) => {
+      const items = [...graph.exercises.values()].filter((x) => x.group === g.id);
+      if (!items.length) return '';
+      return `<div><h4>${esc(g.name)}</h4><ul class="x-list">${items.map((x) => `<li><button class="x-card" data-nav="x/${encodeURIComponent(x.id)}" data-keys="${xKeys(x.id)}"><b>${esc(x.name)}</b><small>${esc([xPosition(x), xLevel(x), dose(x.dose)].join(' · '))}</small></button></li>`).join('')}</ul></div>`;
+    }).join('');
+    h += section(t.html('exercise.byArea'), `<div class="x-groups">${lists}</div>`, ` <span class="n">${graph.exercises.size}</span>`);
+    if (xd().stopIf?.length) h += section(t.html('exercise.stop'), flagsCard(t('exercise.stopIf'), xd().stopIf, false));
+    h += xDisclaimer();
+    return h;
+  }
+
   const notFound = () => `<p class="eyebrow">${t.html('notFound.eyebrow')}</p><h2 class="title">${t.html('notFound.title')}</h2><p class="summary">${t.html('notFound.text')} <button class="chip" data-nav="">${t.html('notFound.back')}</button></p>`;
 
   return {
@@ -495,6 +584,8 @@ export function createPanel(graph, t, reading = [], quiz = { topics: () => [], r
       else if (r.view === 'region') body = regionView(r, st);
       else if (r.view === 'hurt') body = hurtHome(st);
       else if (r.view === 'quiz') body = quizView(st);
+      else if (r.view === 'exercises') body = exercisesHome(st);
+      else if (r.view === 'exercise') body = exerciseView(r, st);
       else body = home(st);
       return `<div class="panel-inner">${body}</div>`;
     },
@@ -505,6 +596,8 @@ export function createPanel(graph, t, reading = [], quiz = { topics: () => [], r
       if (r.view === 'region') return graph.regions.get(r.id)?.name;
       if (r.view === 'hurt') return t('region.hurt');
       if (r.view === 'quiz') return t('app.quiz');
+      if (r.view === 'exercises') return t('app.exercises');
+      if (r.view === 'exercise') return graph.exercises.get(r.id)?.name;
       return null;
     },
   };

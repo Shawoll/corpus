@@ -64,6 +64,14 @@ The biological sex setting (Not set / Female / Male, `manifest.sexes`) filters t
 
 `type` must be a key of `manifest.json` → `linkTypes`, whose `forward` / `reverse` labels are the panel section titles. `"side": "right"` keeps only right-side (and midline) matches. `note` is shown next to the section title, or above its own chips when a section mixes links with different notes, so only annotate a link when the note tells it apart from others in the same section.
 
+## Exercises (`exercises.json`)
+
+- Exercise ids share the global id space with structures and regions (the check reports a clash) and appear in URLs (`#/x/<id>`).
+- `group` is one of the file's `groups`; `position` a key of `POSITIONS` in `js/motion.js`; `level` `easy` or `moderate`; `dose` has `reps` or `holdS` (plus optional `sets`, `perSide`).
+- `targets` lists muscles or ligaments / tendons (ids or `@group`), `joints` lists joints. They put the exercise on those structures' pages, so keep them to what it really works.
+- `motion.frames` run from `t: 0` to `t: 1` in order; each `pose` is an offset on the position's base pose, in degrees, and base + offset must stay within the rig's ranges (`tools/model3d/rig.json`). Name a segment (`thigh:right`), both sides (`thigh`) or a chain (`trunk`, `lumbar`, `thoracic`, `neck`). Look at the result in the app: the check catches impossible angles, not awkward ones.
+- Only causes with `"urgency": "self-care"` may list `exercises`. Keep the text gentle, general and conservative; `avoidIf` and the file's `stopIf` point to advice, never to a diagnosis. After changing any of it, update `docs/exercises-review.md`.
+
 ## Regions (`regions.json`)
 
 - Region ids are separate from structure ids (`knee` can be both a region and a joint).

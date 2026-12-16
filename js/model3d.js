@@ -11,6 +11,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { freeArea } from './zoom.js';
+import { createRig, keyframes, poseAt, anchorSegments, POSITIONS } from './motion.js';
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TAP_PX = 6; // a press that moves less than this is a tap, not a drag-to-turn
@@ -35,7 +36,7 @@ function tokenFor(id, info) {
   }
 }
 
-export function createModel3d({ canvas, bounds, info, onPick = () => {}, onHover = () => {}, onTurn = () => {} }) {
+export function createModel3d({ canvas, bounds, info, onPick = () => {}, onHover = () => {}, onTurn = () => {}, onMotion = () => {} }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0); // the map's own background shows through
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -103,6 +104,8 @@ export function createModel3d({ canvas, bounds, info, onPick = () => {}, onHover
     xrayMat.color.copy(colours.sel);
     probeMat.color.copy(colours.sel);
     paintSkin();
+    floor.material.color.copy(get('--ink') || new THREE.Color(0x222222));
+    chair.children[0]?.material.color.copy(floor.material.color);
     if (state) render(state);
   }
   const xrayMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.3, depthTest: false, depthWrite: false });
@@ -137,6 +140,7 @@ export function createModel3d({ canvas, bounds, info, onPick = () => {}, onHover
         });
         scene.add(g);
         groups.set(layer, g);
+        if (skeleton) skinAll();
         readColours();
         invalidate();
       }).catch((err) => { loading.delete(layer); throw err; }));
@@ -165,6 +169,7 @@ export function createModel3d({ canvas, bounds, info, onPick = () => {}, onHover
         mesh.renderOrder = 5;
         mesh.visible = false;
         skin = { mesh, regions: mesh.userData.regions || [], scale: mesh.userData.flatScale || 16, region, colour };
+        if (skeleton) skin.mesh = skinMesh(mesh);
         scene.add(gltf.scene);
         paintSkin();
         if (state) render(state);
@@ -242,6 +247,7 @@ export function createModel3d({ canvas, bounds, info, onPick = () => {}, onHover
   function frame(now) {
     raf = 0;
     let again = false;
+    if (player?.playing) { stepMotion(now); again = true; }
     if (anim) {
       const t = Math.min(1, (now - anim.t0) / anim.ms);
       const e = 1 - Math.pow(1 - t, 3);
@@ -313,6 +319,7 @@ export function createModel3d({ canvas, bounds, info, onPick = () => {}, onHover
 
   const shownFor = (m, sex) => !m.userData.sex || m.userData.sex === sex;
   const boxOf = (keys) => {
+    if (posed) for (const m of meshes) if (m.isSkinnedMesh) m.boundingBox = null;
     const b = new THREE.Box3();
     for (const k of keys) for (const m of index.get(k) || []) if (!state || shownFor(m, state.sex)) b.expandByObject(m);
     return b;
@@ -334,14 +341,17 @@ export function createModel3d({ canvas, bounds, info, onPick = () => {}, onHover
     const box = canvas.getBoundingClientRect();
     const f = freeArea(box, insets);
     const d = fitDistance(r, (f.right - f.left) / box.width, (f.bottom - f.top) / box.height) * 1.4;
-    // look past the middle of the view so the selection lands in the middle of the free area
+    aimAt(c, dir, d, box, f);
+  }
+  // look at c from d along dir, past the middle of the view, so c lands in the middle of the free area f
+  function aimAt(c, dir, d, box, f, ms) {
     const perPx = (2 * d * Math.tan(THREE.MathUtils.degToRad(FOV) / 2)) / (box.height || 1);
     const right = new THREE.Vector3().crossVectors(dir.clone().negate(), camera.up).normalize();
     const up = new THREE.Vector3().crossVectors(right, dir.clone().negate());
     const target = c.clone()
       .addScaledVector(right, -((f.left + f.right) / 2 - (box.left + box.right) / 2) * perPx)
       .addScaledVector(up, ((f.top + f.bottom) / 2 - (box.top + box.bottom) / 2) * perPx);
-    moveTo(target.clone().add(dir.multiplyScalar(d)), target);
+    moveTo(target.clone().add(dir.clone().multiplyScalar(d)), target, ms);
   }
 
   // v: { sel, rel, rsel, hidden, visible, active, sex, joints, hurt, probe, regionOk } as map.render gets them: Sets of keys,
@@ -388,7 +398,8 @@ export function createModel3d({ canvas, bounds, info, onPick = () => {}, onHover
       mat.depthWrite = opacity === 1;
       // the selection drawn again on top, faintly, so a part hidden behind others still shows (the 2D outline overlay)
       if (sel && m.visible && groups.get(m.userData.layer)?.visible) {
-        const x = new THREE.Mesh(m.geometry, xrayMat);
+        const x = m.isSkinnedMesh ? new THREE.SkinnedMesh(m.geometry, xrayMat) : new THREE.Mesh(m.geometry, xrayMat);
+        if (m.isSkinnedMesh) { x.bind(skeleton, m.bindMatrix); x.frustumCulled = false; }
         x.renderOrder = 10;
         x.raycast = () => {};
         m.add(x);
@@ -492,6 +503,7 @@ export function createModel3d({ canvas, bounds, info, onPick = () => {}, onHover
         onHover(rk ? { key: null, rkey: rk } : null, cx, cy);
         return;
       }
+      if (player?.playing) return; // picking a moving body costs a full pose: taps only
       const k = keyAt(cx, cy, { rings: [5] }); // one ring: hover runs on every mouse move
       canvas.style.cursor = k ? 'pointer' : '';
       onHover(k ? { key: k, rkey: null } : null, cx, cy);
@@ -507,6 +519,265 @@ export function createModel3d({ canvas, bounds, info, onPick = () => {}, onHover
     orbit(...turn);
   });
 
+  // ---- the rig and the exercise player (assets/3d/rig.json, js/motion.js)
+  // Every mesh's _rig attribute names up to two segments and their weights. On the first play each mesh becomes a
+  // SkinnedMesh sharing one THREE.Skeleton (a bone per segment, at its pivot); a layer loaded later is skinned as it
+  // lands. At rest (no pose) picking reads the plain geometry; while posed it reads positions skinned once per pose.
+  let rig = null; // createRig(json)
+  let skeleton = null, bones = [], rigRoot = null;
+  let posed = false, poseVersion = 0;
+  let player = null; // { motion, keys, t, playing, speed, last, anchor, anchor0 }
+  let samples = null; // [{ seg, pts: Float32Array }] bone points per segment, for resting on the floor
+  const floorY = lo.y + 0.01; // the soles at rest
+  // a faint disc under the body while an exercise plays, sized to the ground the motion covers (play)
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(1, 64), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.05, depthWrite: false }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(centre.x, floorY - 0.002, centre.z);
+  floor.visible = false;
+  floor.raycast = () => {};
+  scene.add(floor);
+  // a plain see-through chair under a seated exercise (a position with "seat", or a motion with "prop": "chair"):
+  // a seat, four legs and a back, placed under the pelvis of the starting pose (placeChair)
+  const chair = new THREE.Group();
+  {
+    const mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.16, depthWrite: false });
+    const box = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.raycast = () => {}; chair.add(m); };
+    // unit chair: seat top at y 0, 0.44 wide, 0.42 deep (z from -0.42 to 0), legs down to y -1 (scaled to the floor)
+    box(0.44, 0.03, 0.42, 0, -0.015, -0.21);
+    for (const [x, z] of [[-0.2, -0.02], [0.2, -0.02], [-0.2, -0.4], [0.2, -0.4]]) box(0.025, 1, 0.025, x, -0.5, z);
+    box(0.44, 0.42, 0.025, 0, 0.21, -0.41);
+    chair.visible = false;
+    scene.add(chair);
+  }
+  // the seat under the pelvis's lowest points (the sitting bones, with a little flesh below them), its front edge
+  // reaching towards the knees; the legs stretched down to the floor
+  function placeChair() {
+    const root = rig.segs.findIndex((s) => s.parent < 0);
+    const pts = sampleBones()?.find((x) => x.seg === root)?.pts;
+    if (!pts) { chair.visible = false; return; }
+    tmpM.multiplyMatrices(bones[root].matrixWorld, skeleton.boneInverses[root]);
+    let low = Infinity, back = Infinity, cx = 0, n = 0;
+    for (let i = 0; i < pts.length; i += 3) {
+      tmpV.fromArray(pts, i).applyMatrix4(tmpM);
+      low = Math.min(low, tmpV.y); back = Math.min(back, tmpV.z); cx += tmpV.x; n++;
+    }
+    const top = low - 0.03;
+    chair.children.forEach((m, i) => { if (i >= 1 && i <= 4) { m.scale.y = Math.max(0.01, top - floorY); m.position.y = -(top - floorY) / 2; } });
+    chair.position.set(cx / n, top, back + 0.42 - 0.06); // the back clear of the buttocks
+    chair.visible = true;
+  }
+
+  function setRig(json) {
+    if (rig) return;
+    rig = createRig(json);
+  }
+  function buildSkeleton() {
+    if (skeleton || !rig) return;
+    rigRoot = new THREE.Group();
+    rigRoot.name = 'rig';
+    bones = rig.segs.map((s) => {
+      const b = new THREE.Bone();
+      b.name = s.id;
+      const pp = s.parent < 0 ? [0, 0, 0] : rig.segs[s.parent].pivot;
+      b.position.set(s.pivot[0] - pp[0], s.pivot[1] - pp[1], s.pivot[2] - pp[2]);
+      return b;
+    });
+    rig.segs.forEach((s, i) => (s.parent < 0 ? rigRoot : bones[s.parent]).add(bones[i]));
+    scene.add(rigRoot);
+    rigRoot.updateMatrixWorld(true);
+    skeleton = new THREE.Skeleton(bones);
+    skinAll();
+    if (state) render(state);
+  }
+  const restRaycast = THREE.Mesh.prototype.raycast, restVertex = THREE.Mesh.prototype.getVertexPosition;
+  const posedVertex = THREE.SkinnedMesh.prototype.getVertexPosition;
+  function skinMesh(m) {
+    const g = m.geometry, r = g.attributes._rig;
+    if (!r || m.isSkinnedMesh || !m.parent) return m;
+    const n = r.count, idx = new Uint16Array(n * 4), w = new Float32Array(n * 4);
+    for (let i = 0; i < n; i++) {
+      idx[i * 4] = r.getX(i); idx[i * 4 + 1] = r.getY(i);
+      w[i * 4] = r.getZ(i) / 255; w[i * 4 + 1] = r.getW(i) / 255;
+    }
+    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(idx, 4));
+    g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(w, 4));
+    const s = new THREE.SkinnedMesh(g, m.material);
+    s.name = m.name;
+    s.userData = m.userData;
+    s.renderOrder = m.renderOrder;
+    s.visible = m.visible;
+    s.position.copy(m.position); s.quaternion.copy(m.quaternion); s.scale.copy(m.scale);
+    const parent = m.parent;
+    parent.add(s);
+    m.removeFromParent();
+    s.updateMatrixWorld(true);
+    s.bind(skeleton, s.matrixWorld.clone());
+    s.frustumCulled = false; // its bounds move with the pose
+    // a sphere around the whole body (in the mesh's own quantised units), so the ray test never skips it
+    s.boundingSphere = new THREE.Sphere(centre.clone().sub(s.position).divide(s.scale), 2.5 / s.scale.x);
+    let cache = null, cacheV = -1;
+    s.getVertexPosition = (i, t) => {
+      if (!posed) return restVertex.call(s, i, t);
+      if (cacheV !== poseVersion) {
+        const pos = g.attributes.position, v = new THREE.Vector3();
+        cache = cache || new Float32Array(pos.count * 3);
+        for (let k = 0; k < pos.count; k++) { posedVertex.call(s, k, v); cache[k * 3] = v.x; cache[k * 3 + 1] = v.y; cache[k * 3 + 2] = v.z; }
+        cacheV = poseVersion;
+      }
+      return t.fromArray(cache, i * 3);
+    };
+    s.raycast = (rc, out) => (posed ? THREE.SkinnedMesh.prototype.raycast.call(s, rc, out) : restRaycast.call(s, rc, out));
+    for (const list of [meshes, index.get(s.userData.key) || []]) {
+      const at = list.indexOf(m);
+      if (at >= 0) list[at] = s;
+    }
+    return s;
+  }
+  function skinAll() {
+    for (const m of meshes.slice()) skinMesh(m);
+    if (skin && !skin.mesh.isSkinnedMesh) skin.mesh = skinMesh(skin.mesh);
+  }
+  // bone points per segment (the skeleton's own meshes, a few hundred each), to rest the posed body on the floor
+  function sampleBones() {
+    if (samples || !groups.has('skeleton')) return samples;
+    const per = new Map();
+    const v = new THREE.Vector3();
+    for (const m of meshes) {
+      if (m.userData.layer !== 'skeleton' || m.userData.joint || !m.geometry.attributes._rig) continue;
+      const pos = m.geometry.attributes.position, r = m.geometry.attributes._rig;
+      const seg = r.getX(0);
+      if (!per.has(seg)) per.set(seg, []);
+      const step = Math.max(1, Math.floor(pos.count / 160));
+      m.updateWorldMatrix(true, false);
+      for (let i = 0; i < pos.count; i += step) per.get(seg).push(...v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).toArray());
+    }
+    samples = [...per].map(([seg, pts]) => ({ seg, pts: new Float32Array(pts) }));
+    return samples;
+  }
+  const tmpM = new THREE.Matrix4(), tmpV = new THREE.Vector3();
+  // pose the bones; the anchor segments stay where they were at the motion's start, and the body rests on the floor
+  function applyPose(p) {
+    rigRoot.position.set(0, 0, 0);
+    p.quats.forEach((q, i) => bones[i].quaternion.set(q[0], q[1], q[2], q[3]));
+    const root = rig.segs.findIndex((s) => s.parent < 0);
+    bones[root].quaternion.premultiply(new THREE.Quaternion(...p.root));
+    rigRoot.updateMatrixWorld(true);
+    const off = new THREE.Vector3();
+    if (player?.anchor.length) {
+      const a = anchorAt();
+      if (!player.anchor0) player.anchor0 = a.clone();
+      off.set(player.anchor0.x - a.x, 0, player.anchor0.z - a.z);
+    }
+    let low = Infinity;
+    for (const { seg, pts } of sampleBones() || []) {
+      tmpM.multiplyMatrices(bones[seg].matrixWorld, skeleton.boneInverses[seg]);
+      for (let i = 0; i < pts.length; i += 3) low = Math.min(low, tmpV.fromArray(pts, i).applyMatrix4(tmpM).y);
+    }
+    if (low < Infinity) off.y = floorY - low + (p.rootY || 0);
+    rigRoot.position.copy(off);
+    rigRoot.updateMatrixWorld(true);
+    posed = true;
+    poseVersion++;
+    invalidate();
+  }
+  function anchorAt() {
+    const a = new THREE.Vector3(), w = new THREE.Vector3();
+    for (const i of player.anchor) a.add(bones[i].getWorldPosition(w));
+    return a.divideScalar(player.anchor.length);
+  }
+  function stepMotion(now) {
+    const dt = player.last ? Math.min(0.1, (now - player.last) / 1000) : 0;
+    player.last = now;
+    let t = player.t + (dt * player.speed) / (player.motion.duration || 4);
+    if (t >= 1) {
+      if (player.motion.loop !== false) t %= 1;
+      else { t = 1; player.playing = false; }
+    }
+    player.t = t;
+    applyPose(poseAt(rig, player.keys, t));
+    onMotion({ t, playing: player.playing });
+  }
+  // the box the motion moves through (its key poses), for framing it once at the start
+  function motionBox() {
+    const b = new THREE.Box3();
+    for (const k of player.keys) {
+      applyPose(poseAt(rig, player.keys, k.t));
+      for (const { seg, pts } of sampleBones() || []) {
+        tmpM.multiplyMatrices(bones[seg].matrixWorld, skeleton.boneInverses[seg]);
+        for (let i = 0; i < pts.length; i += 3) b.expandByPoint(tmpV.fromArray(pts, i).applyMatrix4(tmpM));
+      }
+    }
+    return b;
+  }
+  // view: 'front' | 'back' | 'side' (from the body's right) | 'left' | 'diagonal' (front right, a little above) |
+  // 'front-above' | 'above' (js/validate.js's VIEWS lists them too), or a direction [x, y, z] from the body to the camera
+  const VIEW = { front: [0, 0.12, 1], back: [0, 0.12, -1], side: [-1, 0.12, 0], left: [1, 0.12, 0], diagonal: [-0.7, 0.25, 0.8], 'front-above': [0, 0.8, 1], above: [0.15, 1, 0.3] };
+  function frameMotion(view = 'diagonal', insets = null) {
+    const b = motionBox();
+    applyPose(poseAt(rig, player.keys, player.t));
+    if (b.isEmpty()) return b;
+    const c = b.getCenter(new THREE.Vector3());
+    const r = Math.max(b.getSize(new THREE.Vector3()).length() / 2, 0.2);
+    const dir = new THREE.Vector3(...(Array.isArray(view) ? view : VIEW[view] || VIEW.diagonal)).normalize();
+    const box = canvas.getBoundingClientRect();
+    const f = freeArea(box, insets);
+    const d = fitDistance(r, (f.right - f.left) / box.width, (f.bottom - f.top) / box.height) * 1.05;
+    aimAt(c, dir, d, box, f, 600);
+    return b;
+  }
+  // motion: see js/motion.js; options: { t: start (0…1), autoplay, view, insets }
+  function play(motion, { t = 0, autoplay = !reduced(), view, insets } = {}) {
+    if (!rig) return false;
+    buildSkeleton();
+    const anchor = anchorSegments(rig, motion.anchor || POSITIONS[motion.position]?.anchor || []);
+    player = { motion, keys: keyframes(rig, motion), t, playing: false, speed: player?.speed || 1, last: 0, anchor, anchor0: null };
+    applyPose(poseAt(rig, player.keys, 0)); // sets anchor0
+    const b = frameMotion(view || motion.view, insets);
+    if (!b.isEmpty()) {
+      const c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
+      floor.position.set(c.x, floorY - 0.002, c.z);
+      floor.scale.setScalar(Math.hypot(s.x, s.z) / 2 + 0.15);
+    }
+    floor.visible = true;
+    if (motion.prop === 'chair' || POSITIONS[motion.position]?.seat) { applyPose(poseAt(rig, player.keys, 0)); placeChair(); applyPose(poseAt(rig, player.keys, player.t)); }
+    else chair.visible = false;
+    player.playing = autoplay;
+    onMotion({ t: player.t, playing: player.playing });
+    invalidate();
+    return true;
+  }
+  function pause() { if (player) { player.playing = false; onMotion({ t: player.t, playing: false }); } }
+  function resume() {
+    if (!player) return;
+    if (player.t >= 1 && player.motion.loop === false) player.t = 0;
+    player.playing = true;
+    player.last = 0;
+    invalidate();
+    onMotion({ t: player.t, playing: true });
+  }
+  function seek(t) {
+    if (!player) return;
+    player.t = Math.min(1, Math.max(0, t));
+    applyPose(poseAt(rig, player.keys, player.t));
+    onMotion({ t: player.t, playing: player.playing });
+  }
+  // back to the anatomical position (leaving the exercise)
+  function rest() {
+    player = null;
+    floor.visible = false;
+    chair.visible = false;
+    if (!skeleton) return;
+    bones.forEach((b) => b.quaternion.identity());
+    rigRoot.position.set(0, 0, 0);
+    rigRoot.updateMatrixWorld(true);
+    posed = false;
+    poseVersion++;
+    for (const m of meshes) if (m.isSkinnedMesh) m.boundingBox = null;
+    invalidate();
+  }
+  // the time of each key pose, for stepping without animation (reduced motion) and for marks on the slider
+  const keyTimes = () => (player ? player.keys.map((k) => k.t) : []);
+
   readColours();
   resize();
   // start at the whole body, from the front
@@ -515,6 +786,10 @@ export function createModel3d({ canvas, bounds, info, onPick = () => {}, onHover
 
   return {
     load, loadSkin, render, setHover, probe, home, zoomBy, pan, orbit, face, invalidate, resize, frameRegions,
+    setRig, play, pause, resume, seek, rest, keyTimes, frameMotion,
+    setSpeed: (x) => { if (player) player.speed = x; },
+    get motion() { return player ? { t: player.t, playing: player.playing, motion: player.motion } : null; },
+    hasRig: () => !!rig,
     frame: frameKeys,
     hasLayer: (layer) => groups.has(layer),
     hasSkin: () => !!skin,

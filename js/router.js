@@ -5,6 +5,8 @@
 //   #/hurt                  "Where does it hurt?" start
 //   #/r/<id>[/<side>]       a body region
 //   #/quiz                  the quiz (its round lives in the store, not the address)
+//   #/exercises             the exercises, by body area
+//   #/x/<id>                an exercise
 export function parse(hash = location.hash) {
   const h = hash.replace(/^#\/?/, '');
   const [path, query] = h.split('?');
@@ -17,6 +19,8 @@ export function parse(hash = location.hash) {
     case 'r': return parts[1] ? { view: 'region', id: parts[1], side: side(parts[2]) } : { view: 'hurt' };
     case 'hurt': return { view: 'hurt' };
     case 'quiz': return { view: 'quiz' };
+    case 'exercises': return { view: 'exercises' };
+    case 'x': return parts[1] ? { view: 'exercise', id: parts[1] } : { view: 'exercises' };
     default: return { view: 'home' };
   }
 }
@@ -30,3 +34,4 @@ export function go(path) {
 }
 
 export const isHurt = (route) => route.view === 'hurt' || route.view === 'region';
+export const isExercise = (route) => route.view === 'exercises' || route.view === 'exercise';

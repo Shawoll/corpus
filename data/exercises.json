@@ -1,0 +1,624 @@
+{
+  "about": "Gentle, common exercises, one page each, played on the 3D skeleton. Each has a body-area group, a starting position (POSITIONS in js/motion.js), a level, what it works (targets: muscles or @groups) and moves (joints), a dose, steps, tips and when to avoid it, and a motion: keyframes from t 0 to t 1 of one cycle, each a pose of the rig's segments and chains (assets/3d/rig.json, see js/motion.js) and, when the whole body turns or lifts, a root. A cause in regions.json may list exercises, but only a self-care one. Health content stays general and conservative: no exercise claims to treat anything. docs/exercises-review.md is the checklist for a physiotherapist's review.",
+  "disclaimer": "These are general, gentle exercises, not a treatment plan. They are not a substitute for advice from a doctor or physiotherapist, who can tell you what suits you. Start slowly, within what is comfortable.",
+  "stopIf": [
+    "Sharp pain, or pain that keeps getting worse",
+    "Numbness, tingling or weakness in an arm or leg",
+    "Dizziness, feeling faint or short of breath",
+    "Chest pain or a racing heart"
+  ],
+  "groups": [
+    { "id": "neck", "name": "Neck" },
+    { "id": "shoulders", "name": "Shoulders" },
+    { "id": "back", "name": "Back" },
+    { "id": "core", "name": "Core" },
+    { "id": "hips", "name": "Hips" },
+    { "id": "knees", "name": "Knees" },
+    { "id": "ankles", "name": "Ankles & feet" },
+    { "id": "wrists", "name": "Wrists & forearms" }
+  ],
+  "exercises": [
+    {
+      "id": "chin-tuck", "name": "Chin tuck", "group": "neck", "position": "standing", "level": "easy",
+      "summary": "Draws the head back over the shoulders. It eases a poking-chin posture and gently stretches the back of the neck.",
+      "targets": ["splenius", "trapezius"], "joints": ["atlanto-occipital", "intervertebral"],
+      "dose": { "sets": 2, "reps": 10, "holdS": 3 },
+      "steps": [
+        "Sit or stand tall, shoulders relaxed, looking straight ahead.",
+        "Glide your head straight back, as if making a double chin. Keep your eyes level: don’t tip your head up or down.",
+        "Hold for a few seconds, feeling a gentle stretch at the base of your skull.",
+        "Relax back to the start."
+      ],
+      "tips": ["The movement is small: a couple of centimetres is enough.", "A finger on your chin can guide it back."],
+      "avoidIf": ["It brings on pain, pins and needles or dizziness."],
+      "motion": { "view": "side", "duration": 4, "frames": [
+        { "t": 0, "pose": {} },
+        { "t": 0.3, "pose": { "c7": { "flex": -6 }, "c6": { "flex": -6 }, "c5": { "flex": -5 }, "c4": { "flex": -3 }, "c2": { "flex": 4 }, "c1": { "flex": 6 }, "head": { "flex": 8 } } },
+        { "t": 0.65, "pose": { "c7": { "flex": -6 }, "c6": { "flex": -6 }, "c5": { "flex": -5 }, "c4": { "flex": -3 }, "c2": { "flex": 4 }, "c1": { "flex": 6 }, "head": { "flex": 8 } } },
+        { "t": 1, "pose": {} }
+      ] }
+    },
+    {
+      "id": "neck-side-bend", "name": "Neck side stretch", "group": "neck", "position": "standing", "level": "easy",
+      "summary": "Tilts the ear towards the shoulder to stretch the side of the neck and the top of the shoulder.",
+      "targets": ["trapezius", "scalenes", "levator-scapulae", "sternocleidomastoid"], "joints": ["intervertebral", "atlanto-occipital"],
+      "dose": { "reps": 2, "holdS": 20, "perSide": true },
+      "steps": [
+        "Sit or stand tall with your shoulders relaxed.",
+        "Slowly tilt your head to bring one ear towards that shoulder. Keep looking forward.",
+        "Stop where you feel a gentle stretch on the other side of your neck and hold it, breathing normally.",
+        "Bring your head back to the middle, then repeat to the other side."
+      ],
+      "tips": ["Let the opposite shoulder stay down; you can hold the edge of a chair with that hand.", "Don’t pull on your head."],
+      "avoidIf": ["It brings on pain or tingling down an arm."],
+      "motion": { "view": "front", "duration": 9, "frames": [
+        { "t": 0, "pose": {} },
+        { "t": 0.15, "pose": { "neck": { "abd": 35 } } },
+        { "t": 0.4, "pose": { "neck": { "abd": 35 } } },
+        { "t": 0.5, "pose": {} },
+        { "t": 0.65, "pose": { "neck": { "abd": -35 } } },
+        { "t": 0.9, "pose": { "neck": { "abd": -35 } } },
+        { "t": 1, "pose": {} }
+      ] }
+    },
+    {
+      "id": "neck-rotation", "name": "Neck turns", "group": "neck", "position": "standing", "level": "easy",
+      "summary": "Turns the head slowly from side to side to keep the neck moving.",
+      "targets": ["sternocleidomastoid", "splenius", "levator-scapulae"], "joints": ["atlanto-axial", "intervertebral"],
+      "dose": { "reps": 5, "holdS": 3, "perSide": true },
+      "steps": [
+        "Sit or stand tall, looking straight ahead.",
+        "Slowly turn your head to look over one shoulder, as far as is comfortable.",
+        "Hold for a moment, then turn back through the middle and over to the other side."
+      ],
+      "tips": ["Keep your chin level as you turn.", "Move slowly: this is not about speed or range."],
+      "avoidIf": ["It makes you dizzy, or brings on pain or tingling in an arm."],
+      "motion": { "view": "front", "duration": 7, "frames": [
+        { "t": 0, "pose": {} },
+        { "t": 0.2, "pose": { "neck": { "rot": 60 } } },
+        { "t": 0.35, "pose": { "neck": { "rot": 60 } } },
+        { "t": 0.5, "pose": {} },
+        { "t": 0.7, "pose": { "neck": { "rot": -60 } } },
+        { "t": 0.85, "pose": { "neck": { "rot": -60 } } },
+        { "t": 1, "pose": {} }
+      ] }
+    },
+    {
+      "id": "shoulder-rolls", "name": "Shoulder rolls", "group": "shoulders", "position": "standing", "level": "easy",
+      "summary": "Circles the shoulders up, back and down to loosen the neck and upper back after sitting.",
+      "targets": ["trapezius", "levator-scapulae", "rhomboids"], "joints": ["sternoclavicular", "acromioclavicular"],
+      "dose": { "sets": 1, "reps": 10 },
+      "steps": [
+        "Stand or sit tall with your arms relaxed by your sides.",
+        "Lift both shoulders up towards your ears.",
+        "Squeeze them back, then let them drop down.",
+        "Make slow, smooth circles; after ten, try ten the other way."
+      ],
+      "tips": ["Breathe in as the shoulders rise and out as they drop."],
+      "avoidIf": ["You have a painful or recently injured shoulder."],
+      "motion": { "view": "diagonal", "duration": 3, "frames": [
+        { "t": 0, "pose": {} },
+        { "t": 0.25, "pose": { "shoulder": { "abd": 22, "rot": 6 }, "arm": { "abd": -22, "hab": 6 } } },
+        { "t": 0.5, "pose": { "shoulder": { "abd": 25, "rot": -12 }, "arm": { "abd": -25, "hab": -12 } } },
+        { "t": 0.75, "pose": { "shoulder": { "abd": 4, "rot": -14 }, "arm": { "abd": -4, "hab": -14 } } },
+        { "t": 1, "pose": {} }
+      ] }
+    },
+    {
+      "id": "scapular-squeeze", "name": "Shoulder blade squeeze", "group": "shoulders", "position": "standing", "level": "easy",
+      "summary": "Draws the shoulder blades back and together, working the muscles between them that support an upright posture.",
+      "targets": ["rhomboids", "trapezius"], "joints": ["acromioclavicular", "sternoclavicular"],
+      "dose": { "sets": 2, "reps": 10, "holdS": 5 },
+      "steps": [
+        "Stand or sit tall with your arms by your sides and your elbows bent.",
+        "Gently squeeze your shoulder blades back and together, as if holding a pencil between them.",
+        "Keep your shoulders down, away from your ears, and hold.",
+        "Relax and repeat."
+      ],
+      "tips": ["Keep your neck relaxed and your chin level.", "Don’t arch your lower back."],
+      "avoidIf": ["It causes pain in the shoulder or neck."],
+      "motion": { "view": "back", "duration": 5, "frames": [
+        { "t": 0, "pose": { "forearm": { "flex": 90 } } },
+        { "t": 0.3, "pose": { "forearm": { "flex": 90 }, "shoulder": { "rot": -20 }, "arm": { "hab": -14, "flex": -8 } } },
+        { "t": 0.7, "pose": { "forearm": { "flex": 90 }, "shoulder": { "rot": -20 }, "arm": { "hab": -14, "flex": -8 } } },
+        { "t": 1, "pose": { "forearm": { "flex": 90 } } }
+      ] }
+    },
+    {
+      "id": "doorway-chest-stretch", "name": "Doorway chest stretch", "group": "shoulders", "position": "standing", "level": "easy",
+      "summary": "Opens the front of the chest and shoulders, which tighten with long hours hunched forward.",
+      "targets": ["pectoralis-major", "pectoralis-minor", "deltoid"], "joints": ["shoulder"],
+      "dose": { "reps": 3, "holdS": 20 },
+      "steps": [
+        "Stand in a doorway and rest your forearms on the frame, elbows at shoulder height and bent to a right angle.",
+        "Step one foot forward and lean gently through the doorway until you feel a stretch across your chest.",
+        "Hold, breathing normally, then step back."
+      ],
+      "tips": ["Keep your back straight and your shoulders down.", "Raise or lower your elbows a little to move the stretch."],
+      "avoidIf": ["Your shoulder has ever dislocated, or the stretch causes pain or tingling in your arms."],
+      "motion": { "view": "diagonal", "duration": 6, "frames": [
+        { "t": 0, "pose": { "arm": { "abd": 85, "rot": -90 }, "forearm": { "flex": 90 } } },
+        { "t": 0.3, "pose": { "arm": { "abd": 85, "rot": -90, "hab": 25 }, "forearm": { "flex": 90 }, "shoulder": { "rot": -12 } } },
+        { "t": 0.7, "pose": { "arm": { "abd": 85, "rot": -90, "hab": 25 }, "forearm": { "flex": 90 }, "shoulder": { "rot": -12 } } },
+        { "t": 1, "pose": { "arm": { "abd": 85, "rot": -90 }, "forearm": { "flex": 90 } } }
+      ] }
+    },
+    {
+      "id": "wall-angels", "name": "Wall angels", "group": "shoulders", "position": "standing", "level": "moderate",
+      "summary": "Slides the arms up and down a wall to work the muscles that move and steady the shoulder blades.",
+      "targets": ["trapezius", "serratus-anterior", "rotator-cuff", "deltoid"], "joints": ["shoulder", "acromioclavicular"],
+      "dose": { "sets": 2, "reps": 8 },
+      "steps": [
+        "Stand with your back against a wall, feet a little way out from it.",
+        "Raise your arms into a goalpost shape: elbows at shoulder height, bent to a right angle, backs of the hands towards the wall.",
+        "Slowly slide your arms up the wall as far as is comfortable, then back down."
+      ],
+      "tips": ["Your arms don’t have to touch the wall: go only as far as you can without pain.", "Keep your lower back gently against the wall."],
+      "avoidIf": ["Raising your arms is painful, or you have a recent shoulder injury."],
+      "motion": { "view": "front", "duration": 6, "frames": [
+        { "t": 0, "pose": { "arm": { "abd": 80, "rot": -90 }, "forearm": { "flex": 90 } } },
+        { "t": 0.5, "pose": { "arm": { "abd": 125, "rot": -90 }, "forearm": { "flex": 25 }, "shoulder": { "abd": 18 } } },
+        { "t": 1, "pose": { "arm": { "abd": 80, "rot": -90 }, "forearm": { "flex": 90 } } }
+      ] }
+    },
+    {
+      "id": "cross-body-stretch", "name": "Cross-body shoulder stretch", "group": "shoulders", "position": "standing", "level": "easy",
+      "summary": "Draws one arm across the chest to stretch the back of the shoulder.",
+      "targets": ["deltoid", "rotator-cuff", "rhomboids"], "joints": ["shoulder"],
+      "dose": { "reps": 2, "holdS": 20, "perSide": true },
+      "steps": [
+        "Stand or sit tall.",
+        "Bring one arm across your chest at shoulder height.",
+        "With the other hand, gently ease it closer above the elbow until you feel a stretch at the back of the shoulder.",
+        "Hold, then swap sides."
+      ],
+      "tips": ["Keep the shoulder of the stretched arm down and relaxed."],
+      "avoidIf": ["It pinches at the front of the shoulder."],
+      "motion": { "view": "diagonal", "duration": 6, "frames": [
+        { "t": 0, "pose": {} },
+        { "t": 0.25, "pose": { "arm:right": { "flex": 90, "hab": -40 }, "arm:left": { "flex": 55, "hab": -35 }, "forearm:left": { "flex": 85 } } },
+        { "t": 0.75, "pose": { "arm:right": { "flex": 90, "hab": -40 }, "arm:left": { "flex": 55, "hab": -35 }, "forearm:left": { "flex": 85 } } },
+        { "t": 1, "pose": {} }
+      ] }
+    },
+    {
+      "id": "open-book", "name": "Open book", "group": "back", "position": "side-lying", "level": "easy",
+      "summary": "A lying twist that turns the upper back and opens the chest, while the hips and knees stay put.",
+      "targets": ["external-oblique", "pectoralis-major"], "joints": ["intervertebral", "costovertebral"],
+      "dose": { "reps": 8, "holdS": 3, "perSide": true },
+      "steps": [
+        "Lie on your side with your hips and knees bent to a right angle and a pillow under your head.",
+        "Stretch both arms out in front of you, palms together.",
+        "Keeping your knees together, lift the top arm and open it like a book towards the floor behind you, letting your head and chest turn with it.",
+        "Go as far as is comfortable, hold briefly, then bring the arm back."
+      ],
+      "tips": ["Breathe out as you open.", "The arm doesn’t need to reach the floor."],
+      "avoidIf": ["You have shoulder pain lying on your side, or the twist causes back pain."],
+      "motion": { "view": "above", "duration": 6, "frames": [
+        { "t": 0, "pose": { "thigh": { "flex": 70 }, "leg": { "flex": 50 }, "arm": { "flex": 90 } } },
+        { "t": 0.4, "pose": { "thigh": { "flex": 70 }, "leg": { "flex": 50 }, "arm:left": { "flex": 90 }, "arm:right": { "flex": 90, "hab": 100 }, "thoracic": { "rot": 35 }, "neck": { "rot": 30 } } },
+        { "t": 0.6, "pose": { "thigh": { "flex": 70 }, "leg": { "flex": 50 }, "arm:left": { "flex": 90 }, "arm:right": { "flex": 90, "hab": 100 }, "thoracic": { "rot": 35 }, "neck": { "rot": 30 } } },
+        { "t": 1, "pose": { "thigh": { "flex": 70 }, "leg": { "flex": 50 }, "arm": { "flex": 90 } } }
+      ] }
+    },
+    {
+      "id": "cat-cow", "name": "Cat–cow", "group": "back", "position": "all-fours", "level": "easy",
+      "summary": "On hands and knees, the back rounds up and then gently dips, moving the whole spine through its range.",
+      "targets": ["erector-spinae", "rectus-abdominis"], "joints": ["intervertebral"],
+      "dose": { "reps": 10 },
+      "steps": [
+        "Kneel on all fours, hands under your shoulders and knees under your hips.",
+        "Breathe out and round your back up towards the ceiling, letting your head drop.",
+        "Breathe in and let your back gently dip, lifting your head and tailbone a little.",
+        "Move slowly between the two."
+      ],
+      "tips": ["Only go as far as is comfortable each way.", "A cushion under the knees can help."],
+      "avoidIf": ["Kneeling hurts your knees or wrists (try it seated instead)."],
+      "motion": { "view": "side", "duration": 7, "frames": [
+        { "t": 0, "pose": {} },
+        { "t": 0.25, "pose": { "trunk": { "flex": 25 }, "neck": { "flex": 25 } } },
+        { "t": 0.5, "pose": {} },
+        { "t": 0.75, "pose": { "trunk": { "flex": -20 }, "neck": { "flex": -25 } } },
+        { "t": 1, "pose": {} }
+      ] }
+    },
+    {
+      "id": "childs-pose", "name": "Child’s pose", "group": "back", "position": "all-fours", "level": "easy",
+      "summary": "Sitting back towards the heels from all fours gently stretches the lower back, hips and the sides of the back.",
+      "targets": ["erector-spinae", "latissimus-dorsi", "gluteus-maximus"], "joints": ["intervertebral", "hip", "shoulder"],
+      "dose": { "reps": 3, "holdS": 30 },
+      "steps": [
+        "Start on all fours, knees hip-width apart.",
+        "Sit your hips back towards your heels, letting your chest lower towards your thighs.",
+        "Reach your arms forward along the floor and rest your forehead down if you can.",
+        "Hold, breathing slowly, then come back up to all fours."
+      ],
+      "tips": ["A pillow between your heels and buttocks, or under your chest, makes it gentler."],
+      "avoidIf": ["You have knee pain when kneeling or bending the knees fully."],
+      "motion": { "view": "side", "duration": 8, "frames": [
+        { "t": 0, "pose": {} },
+        { "t": 0.35, "pose": { "thigh": { "flex": 38 }, "leg": { "flex": 55 }, "foot": { "flex": -5 }, "trunk": { "flex": 20 }, "arm": { "flex": 75 }, "neck": { "flex": 25 } } },
+        { "t": 0.7, "pose": { "thigh": { "flex": 38 }, "leg": { "flex": 55 }, "foot": { "flex": -5 }, "trunk": { "flex": 20 }, "arm": { "flex": 75 }, "neck": { "flex": 25 } } },
+        { "t": 1, "pose": {} }
+      ] }
+    },
+    {
+      "id": "pelvic-tilt", "name": "Pelvic tilt", "group": "back", "position": "supine-knees-bent", "level": "easy",
+      "summary": "Lying on the back, the pelvis rocks to flatten the lower back gently into the floor, working the deep stomach muscles.",
+      "targets": ["rectus-abdominis", "external-oblique", "deep-abdominals"], "joints": ["intervertebral", "hip"],
+      "dose": { "sets": 2, "reps": 10, "holdS": 3 },
+      "steps": [
+        "Lie on your back with your knees bent and feet flat on the floor.",
+        "Tighten your stomach muscles and gently press the small of your back into the floor, tilting your pelvis up slightly.",
+        "Hold, breathing normally, then relax."
+      ],
+      "tips": ["The movement is small; your buttocks stay on the floor.", "Keep breathing: don’t hold your breath."],
+      "avoidIf": ["It causes pain in your back or down a leg."],
+      "motion": { "view": "side", "duration": 4, "frames": [
+        { "t": 0, "pose": {} },
+        { "t": 0.35, "root": { "flex": -9 }, "pose": { "lumbar": { "flex": 9 }, "thigh": { "flex": -9 } } },
+        { "t": 0.65, "root": { "flex": -9 }, "pose": { "lumbar": { "flex": 9 }, "thigh": { "flex": -9 } } },
+        { "t": 1, "pose": {} }
+      ] }
+    },
+    {
+      "id": "knee-to-chest", "name": "Knee to chest", "group": "back", "position": "supine", "level": "easy",
+      "summary": "Lying on the back, one knee is drawn towards the chest to stretch the lower back and buttock.",
+      "targets": ["gluteus-maximus", "erector-spinae", "hamstrings"], "joints": ["hip", "intervertebral"],
+      "dose": { "reps": 3, "holdS": 20, "perSide": true },
+      "steps": [
+        "Lie on your back, legs straight or knees bent.",
+        "Bring one knee up and hold it with both hands, behind the thigh or on the shin.",
+        "Gently draw it towards your chest until you feel a stretch in your lower back and buttock.",
+        "Hold, then lower it and swap legs."
+      ],
+      "tips": ["Keep your head and shoulders relaxed on the floor."],
+      "avoidIf": ["You have had a hip replacement (ask how far you may bend), or it causes pain down the leg."],
+      "motion": { "view": "side", "duration": 6, "frames": [
+        { "t": 0, "pose": {} },
+        { "t": 0.35, "pose": { "thigh:right": { "flex": 115 }, "leg:right": { "flex": 125 }, "arm": { "flex": 45, "abd": 5 }, "forearm": { "flex": 75 } } },
+        { "t": 0.7, "pose": { "thigh:right": { "flex": 115 }, "leg:right": { "flex": 125 }, "arm": { "flex": 45, "abd": 5 }, "forearm": { "flex": 75 } } },
+        { "t": 1, "pose": {} }
+      ] }
+    },
+    {
+      "id": "lower-trunk-rotation", "name": "Knee rolls", "group": "back", "position": "supine-knees-bent", "level": "easy",
+      "summary": "Lying on the back with the knees bent, the knees roll gently from side to side to move the lower back.",
+      "targets": ["external-oblique", "erector-spinae", "quadratus-lumborum"], "joints": ["intervertebral"],
+      "dose": { "reps": 10 },
+      "steps": [
+        "Lie on your back, knees bent and together, feet flat on the floor.",
+        "Keeping your shoulders on the floor, slowly let both knees roll to one side, as far as is comfortable.",
+        "Bring them back to the middle and roll them to the other side."
+      ],
+      "tips": ["Stretch your arms out to the sides to keep your shoulders down.", "Small movements are fine."],
+      "avoidIf": ["It causes pain in your back or down a leg."],
+      "motion": { "view": "diagonal", "duration": 7, "frames": [
+        { "t": 0, "pose": { "arm": { "abd": 60 } } },
+        { "t": 0.25, "root": { "rot": 35 }, "pose": { "trunk": { "rot": -35 }, "arm": { "abd": 60 } } },
+        { "t": 0.5, "pose": { "arm": { "abd": 60 } } },
+        { "t": 0.75, "root": { "rot": -35 }, "pose": { "trunk": { "rot": 35 }, "arm": { "abd": 60 } } },
+        { "t": 1, "pose": { "arm": { "abd": 60 } } }
+      ] }
+    },
+    {
+      "id": "bird-dog", "name": "Bird dog", "group": "core", "position": "all-fours", "level": "moderate",
+      "summary": "On all fours, one arm and the opposite leg reach out while the trunk stays steady, working the back and buttock muscles together.",
+      "targets": ["erector-spinae", "gluteus-maximus", "deltoid"], "joints": ["hip", "shoulder", "intervertebral"],
+      "dose": { "sets": 2, "reps": 8, "holdS": 3, "perSide": true },
+      "steps": [
+        "Kneel on all fours, hands under your shoulders and knees under your hips, back flat.",
+        "Tighten your stomach muscles gently.",
+        "Slowly reach one arm forward and the opposite leg back, until both are in line with your body.",
+        "Hold briefly without letting your back sag or twist, then return and swap sides."
+      ],
+      "tips": ["Start with just the arm, or just the leg, if both at once is too wobbly.", "Imagine balancing a cup on your lower back."],
+      "avoidIf": ["Kneeling hurts your knees or wrists, or it causes back pain."],
+      "motion": { "view": "side", "duration": 9, "frames": [
+        { "t": 0, "pose": {} },
+        { "t": 0.2, "pose": { "arm:right": { "flex": 80, "rot": -90 }, "forearm:right": { "rot": -90 }, "hand:right": { "flex": 80 }, "thigh:left": { "flex": -90 }, "leg:left": { "flex": -90 } } },
+        { "t": 0.38, "pose": { "arm:right": { "flex": 80, "rot": -90 }, "forearm:right": { "rot": -90 }, "hand:right": { "flex": 80 }, "thigh:left": { "flex": -90 }, "leg:left": { "flex": -90 } } },
+        { "t": 0.5, "pose": {} },
+        { "t": 0.7, "pose": { "arm:left": { "flex": 80, "rot": -90 }, "forearm:left": { "rot": -90 }, "hand:left": { "flex": 80 }, "thigh:right": { "flex": -90 }, "leg:right": { "flex": -90 } } },
+        { "t": 0.88, "pose": { "arm:left": { "flex": 80, "rot": -90 }, "forearm:left": { "rot": -90 }, "hand:left": { "flex": 80 }, "thigh:right": { "flex": -90 }, "leg:right": { "flex": -90 } } },
+        { "t": 1, "pose": {} }
+      ] }
+    },
+    {
+      "id": "dead-bug", "name": "Dead bug", "group": "core", "position": "supine", "level": "moderate",
+      "summary": "Lying on the back with arms and legs raised, one arm and the opposite leg lower slowly while the lower back stays still.",
+      "targets": ["rectus-abdominis", "external-oblique", "iliopsoas"], "joints": ["hip", "shoulder"],
+      "dose": { "sets": 2, "reps": 8, "perSide": true },
+      "steps": [
+        "Lie on your back with your arms pointing to the ceiling, and your hips and knees bent to a right angle.",
+        "Gently flatten your lower back to the floor.",
+        "Slowly lower one arm behind your head and straighten the opposite leg towards the floor, without letting your back arch.",
+        "Return and swap sides."
+      ],
+      "tips": ["Lower only as far as you can keep your back flat.", "Breathe out as you lower."],
+      "avoidIf": ["It causes back pain, or you can’t keep your back from arching."],
+      "motion": { "view": "diagonal", "duration": 8, "frames": [
+        { "t": 0, "pose": { "thigh": { "flex": 90 }, "leg": { "flex": 90 }, "arm": { "flex": 90 } } },
+        { "t": 0.25, "pose": { "thigh:right": { "flex": 90 }, "leg:right": { "flex": 90 }, "arm:left": { "flex": 90 }, "arm:right": { "flex": 170 }, "thigh:left": { "flex": 20 }, "leg:left": { "flex": 5 } } },
+        { "t": 0.5, "pose": { "thigh": { "flex": 90 }, "leg": { "flex": 90 }, "arm": { "flex": 90 } } },
+        { "t": 0.75, "pose": { "thigh:left": { "flex": 90 }, "leg:left": { "flex": 90 }, "arm:right": { "flex": 90 }, "arm:left": { "flex": 170 }, "thigh:right": { "flex": 20 }, "leg:right": { "flex": 5 } } },
+        { "t": 1, "pose": { "thigh": { "flex": 90 }, "leg": { "flex": 90 }, "arm": { "flex": 90 } } }
+      ] }
+    },
+    {
+      "id": "glute-bridge", "name": "Bridge", "group": "hips", "position": "supine-knees-bent", "level": "easy",
+      "summary": "Lying on the back with the knees bent, the hips lift until the body makes a straight line from shoulders to knees.",
+      "targets": ["gluteus-maximus", "hamstrings", "erector-spinae"], "joints": ["hip"],
+      "dose": { "sets": 2, "reps": 10, "holdS": 3 },
+      "steps": [
+        "Lie on your back, knees bent, feet flat and hip-width apart, arms by your sides.",
+        "Squeeze your buttocks and lift your hips until your shoulders, hips and knees are in a line.",
+        "Hold briefly, then lower slowly."
+      ],
+      "tips": ["Push through your heels.", "Don’t arch your back to lift higher."],
+      "avoidIf": ["It causes pain in your back or the back of the thigh."],
+      "motion": { "view": "side", "duration": 5, "anchor": ["foot"], "frames": [
+        { "t": 0, "pose": {} },
+        { "t": 0.35, "root": { "flex": -25 }, "pose": { "thigh": { "flex": -45 }, "leg": { "flex": 25 }, "foot": { "flex": -10 } } },
+        { "t": 0.65, "root": { "flex": -25 }, "pose": { "thigh": { "flex": -45 }, "leg": { "flex": 25 }, "foot": { "flex": -10 } } },
+        { "t": 1, "pose": {} }
+      ] }
+    },
+    {
+      "id": "clamshell", "name": "Clamshell", "group": "hips", "position": "side-lying", "level": "easy",
+      "summary": "Lying on the side with the knees bent, the top knee opens like a shell, working the muscles on the side of the hip.",
+      "targets": ["gluteus-medius", "gluteus-minimus", "piriformis"], "joints": ["hip"],
+      "dose": { "sets": 2, "reps": 10, "perSide": true },
+      "steps": [
+        "Lie on your side with your hips and knees bent, feet together, head on your arm or a pillow.",
+        "Keeping your feet together, lift your top knee as far as you can without rolling your hips back.",
+        "Lower it slowly, then repeat. Turn over to do the other side."
+      ],
+      "tips": ["Keep your top hip stacked over the bottom one; a hand on it helps you feel if it rolls."],
+      "avoidIf": ["It causes pain on the outside of the hip."],
+      "motion": { "view": [-0.8, 0.75, 0.55], "duration": 4, "frames": [
+        { "t": 0, "pose": { "thigh": { "flex": 25 }, "leg": { "flex": 50 } } },
+        { "t": 0.45, "pose": { "thigh:left": { "flex": 25 }, "leg:left": { "flex": 50 }, "thigh:right": { "flex": 25, "abd": 30, "rot": 20 }, "leg:right": { "flex": 50 } } },
+        { "t": 0.6, "pose": { "thigh:left": { "flex": 25 }, "leg:left": { "flex": 50 }, "thigh:right": { "flex": 25, "abd": 30, "rot": 20 }, "leg:right": { "flex": 50 } } },
+        { "t": 1, "pose": { "thigh": { "flex": 25 }, "leg": { "flex": 50 } } }
+      ] }
+    },
+    {
+      "id": "hip-flexor-stretch", "name": "Kneeling hip flexor stretch", "group": "hips", "position": "kneeling", "level": "easy",
+      "summary": "A half-kneeling lunge that stretches the front of the hip of the back leg, which tightens with long sitting.",
+      "targets": ["iliopsoas", "rectus-femoris", "tensor-fasciae-latae"], "joints": ["hip"],
+      "dose": { "reps": 2, "holdS": 30, "perSide": true },
+      "steps": [
+        "Kneel on one knee on a cushion, the other foot flat on the floor in front, both knees at about a right angle.",
+        "Tuck your tailbone under slightly and keep your body upright.",
+        "Shift your weight gently forward until you feel a stretch at the front of the hip of the kneeling leg.",
+        "Hold, then swap legs."
+      ],
+      "tips": ["Hold on to a chair for balance.", "Don’t arch your lower back to go further."],
+      "avoidIf": ["Kneeling hurts your knee."],
+      "motion": { "view": "side", "duration": 6, "anchor": ["leg:left"], "frames": [
+        { "t": 0, "pose": { "thigh:right": { "flex": 90 }, "foot:right": { "flex": 45 } } },
+        { "t": 0.35, "pose": { "thigh:right": { "flex": 80 }, "leg:right": { "flex": 15 }, "foot:right": { "flex": 60 }, "thigh:left": { "flex": -18 } } },
+        { "t": 0.7, "pose": { "thigh:right": { "flex": 80 }, "leg:right": { "flex": 15 }, "foot:right": { "flex": 60 }, "thigh:left": { "flex": -18 } } },
+        { "t": 1, "pose": { "thigh:right": { "flex": 90 }, "foot:right": { "flex": 45 } } }
+      ] }
+    },
+    {
+      "id": "figure-four-stretch", "name": "Figure-four buttock stretch", "group": "hips", "position": "supine-knees-bent", "level": "easy",
+      "summary": "Lying on the back with one ankle crossed over the other knee, a gentle pull stretches the deep buttock muscles.",
+      "targets": ["piriformis", "gluteus-maximus", "gluteus-medius"], "joints": ["hip"],
+      "dose": { "reps": 2, "holdS": 30, "perSide": true },
+      "steps": [
+        "Lie on your back with your knees bent and feet flat.",
+        "Cross one ankle over the opposite knee, letting the crossed knee fall outwards.",
+        "Hold behind the thigh of the supporting leg and gently draw it towards you until you feel a stretch in the buttock.",
+        "Hold, then swap sides."
+      ],
+      "tips": ["Keep your head and shoulders on the floor; a towel round the thigh helps if you can’t reach."],
+      "avoidIf": ["You have had a hip replacement (ask first), or it pinches at the front of the hip."],
+      "motion": { "view": "diagonal", "duration": 8, "anchor": ["pelvis"], "frames": [
+        { "t": 0, "pose": {} },
+        { "t": 0.3, "pose": { "thigh:right": { "flex": 30, "abd": 35, "rot": -45 }, "leg:right": { "flex": 15 } } },
+        { "t": 0.5, "pose": { "thigh:right": { "flex": 55, "abd": 35, "rot": -45 }, "leg:right": { "flex": 15 }, "thigh:left": { "flex": 35 }, "leg:left": { "flex": -10 }, "arm": { "flex": 28, "hab": -12 }, "forearm": { "flex": 10 } } },
+        { "t": 0.8, "pose": { "thigh:right": { "flex": 55, "abd": 35, "rot": -45 }, "leg:right": { "flex": 15 }, "thigh:left": { "flex": 35 }, "leg:left": { "flex": -10 }, "arm": { "flex": 28, "hab": -12 }, "forearm": { "flex": 10 } } },
+        { "t": 1, "pose": {} }
+      ] }
+    },
+    {
+      "id": "sit-to-stand", "name": "Sit to stand", "group": "knees", "position": "sitting", "level": "easy",
+      "summary": "Standing up from a chair and sitting back down, slowly and without the hands, strengthens the thighs and buttocks for everyday life.",
+      "targets": ["@quadriceps", "gluteus-maximus", "hamstrings"], "joints": ["hip", "knee", "ankle"],
+      "dose": { "sets": 2, "reps": 8 },
+      "steps": [
+        "Sit near the front of a firm chair, feet flat and hip-width apart, slightly behind your knees.",
+        "Lean forward a little and stand up, pushing through your feet, without using your hands if you can.",
+        "Stand tall, then sit back down slowly and with control."
+      ],
+      "tips": ["Use your hands on the armrests at first if you need to.", "A higher seat makes it easier."],
+      "avoidIf": ["You are unsteady on your feet without someone nearby."],
+      "motion": { "view": "side", "duration": 6, "prop": "chair", "frames": [
+        { "t": 0, "pose": {} },
+        { "t": 0.2, "pose": { "trunk": { "flex": 35 }, "thigh": { "flex": 15 } } },
+        { "t": 0.45, "pose": { "thigh": { "flex": -90 }, "leg": { "flex": -90 } } },
+        { "t": 0.6, "pose": { "thigh": { "flex": -90 }, "leg": { "flex": -90 } } },
+        { "t": 0.85, "pose": { "trunk": { "flex": 35 }, "thigh": { "flex": 15 } } },
+        { "t": 1, "pose": {} }
+      ] }
+    },
+    {
+      "id": "mini-squat", "name": "Mini squat", "group": "knees", "position": "standing", "level": "easy",
+      "summary": "A shallow squat with the weight in the heels, working the thighs and buttocks without bending the knees deeply.",
+      "targets": ["@quadriceps", "gluteus-maximus"], "joints": ["knee", "hip", "ankle"],
+      "dose": { "sets": 2, "reps": 10 },
+      "steps": [
+        "Stand with your feet hip-width apart, holding the back of a chair if you like.",
+        "Bend your knees and push your hips back a little, as if starting to sit down, keeping your heels on the floor.",
+        "Go down only a short way, keeping your knees over your toes, then stand back up."
+      ],
+      "tips": ["Keep your chest up and your weight spread through your feet."],
+      "avoidIf": ["It causes knee pain that lasts after you stop."],
+      "motion": { "view": "side", "duration": 4, "frames": [
+        { "t": 0, "pose": {} },
+        { "t": 0.4, "pose": { "thigh": { "flex": 50 }, "leg": { "flex": 65 }, "foot": { "flex": 15 }, "trunk": { "flex": 22 }, "arm": { "flex": 70 } } },
+        { "t": 0.6, "pose": { "thigh": { "flex": 50 }, "leg": { "flex": 65 }, "foot": { "flex": 15 }, "trunk": { "flex": 22 }, "arm": { "flex": 70 } } },
+        { "t": 1, "pose": {} }
+      ] }
+    },
+    {
+      "id": "straight-leg-raise", "name": "Straight leg raise", "group": "knees", "position": "supine", "level": "easy",
+      "summary": "Lying on the back, a straight leg lifts and lowers slowly, working the front of the thigh without bending the knee.",
+      "targets": ["rectus-femoris", "vastus-medialis", "vastus-lateralis", "iliopsoas"], "joints": ["hip"],
+      "dose": { "sets": 2, "reps": 10, "holdS": 3, "perSide": true },
+      "steps": [
+        "Lie on your back with one knee bent and the other leg straight.",
+        "Tighten the front of the thigh of the straight leg, then lift it to the height of the bent knee.",
+        "Hold briefly and lower it slowly. After the set, swap legs."
+      ],
+      "tips": ["Keep the knee of the lifting leg straight and the foot pulled up."],
+      "avoidIf": ["It causes pain in your lower back."],
+      "motion": { "view": "side", "duration": 4, "frames": [
+        { "t": 0, "pose": { "thigh:left": { "flex": 45 }, "leg:left": { "flex": 90 }, "foot:left": { "flex": 10 } } },
+        { "t": 0.4, "pose": { "thigh:left": { "flex": 45 }, "leg:left": { "flex": 90 }, "foot:left": { "flex": 10 }, "thigh:right": { "flex": 45 }, "foot:right": { "flex": 10 } } },
+        { "t": 0.6, "pose": { "thigh:left": { "flex": 45 }, "leg:left": { "flex": 90 }, "foot:left": { "flex": 10 }, "thigh:right": { "flex": 45 }, "foot:right": { "flex": 10 } } },
+        { "t": 1, "pose": { "thigh:left": { "flex": 45 }, "leg:left": { "flex": 90 }, "foot:left": { "flex": 10 } } }
+      ] }
+    },
+    {
+      "id": "hamstring-stretch", "name": "Lying hamstring stretch", "group": "knees", "position": "supine", "level": "easy",
+      "summary": "Lying on the back, one straight leg is raised and held to stretch the back of the thigh.",
+      "targets": ["hamstrings", "gastrocnemius"], "joints": ["hip", "knee"],
+      "dose": { "reps": 2, "holdS": 30, "perSide": true },
+      "steps": [
+        "Lie on your back with one knee bent and that foot flat.",
+        "Lift the other leg and hold it behind the thigh, or loop a towel round the foot.",
+        "Straighten the knee as far as is comfortable, until you feel a stretch at the back of the thigh.",
+        "Hold, breathing normally, then swap legs."
+      ],
+      "tips": ["The knee can stay slightly bent.", "Keep your head down and shoulders relaxed."],
+      "avoidIf": ["It brings on pain or tingling down the back of the leg."],
+      "motion": { "view": "side", "duration": 8, "frames": [
+        { "t": 0, "pose": { "thigh:left": { "flex": 45 }, "leg:left": { "flex": 90 }, "foot:left": { "flex": 10 } } },
+        { "t": 0.35, "pose": { "thigh:left": { "flex": 45 }, "leg:left": { "flex": 90 }, "foot:left": { "flex": 10 }, "thigh:right": { "flex": 70 }, "leg:right": { "flex": 10 }, "foot:right": { "flex": 10 }, "arm": { "flex": 30 }, "forearm": { "flex": 10 } } },
+        { "t": 0.7, "pose": { "thigh:left": { "flex": 45 }, "leg:left": { "flex": 90 }, "foot:left": { "flex": 10 }, "thigh:right": { "flex": 70 }, "leg:right": { "flex": 10 }, "foot:right": { "flex": 10 }, "arm": { "flex": 30 }, "forearm": { "flex": 10 } } },
+        { "t": 1, "pose": { "thigh:left": { "flex": 45 }, "leg:left": { "flex": 90 }, "foot:left": { "flex": 10 } } }
+      ] }
+    },
+    {
+      "id": "quad-stretch", "name": "Standing thigh stretch", "group": "knees", "position": "standing", "level": "easy",
+      "summary": "Standing on one leg, the other heel is drawn towards the buttock to stretch the front of the thigh.",
+      "targets": ["@quadriceps"], "joints": ["knee", "hip"],
+      "dose": { "reps": 2, "holdS": 30, "perSide": true },
+      "steps": [
+        "Stand tall, holding a wall or chair with one hand.",
+        "Bend the other knee and take hold of that ankle behind you.",
+        "Gently draw the heel towards your buttock, knees side by side, until you feel a stretch at the front of the thigh.",
+        "Hold, then swap legs."
+      ],
+      "tips": ["Tuck your tailbone under slightly rather than arching your back.", "A towel round the ankle helps if you can’t reach."],
+      "avoidIf": ["Bending the knee fully is painful, or your balance is poor without support."],
+      "motion": { "view": "side", "duration": 6, "frames": [
+        { "t": 0, "pose": {} },
+        { "t": 0.3, "pose": { "leg:right": { "flex": 130 }, "thigh:right": { "flex": -5 }, "foot:right": { "flex": -30 }, "arm:right": { "flex": -35, "abd": 8 }, "forearm:right": { "flex": 25 }, "arm:left": { "abd": 25 } } },
+        { "t": 0.7, "pose": { "leg:right": { "flex": 130 }, "thigh:right": { "flex": -5 }, "foot:right": { "flex": -30 }, "arm:right": { "flex": -35, "abd": 8 }, "forearm:right": { "flex": 25 }, "arm:left": { "abd": 25 } } },
+        { "t": 1, "pose": {} }
+      ] }
+    },
+    {
+      "id": "heel-raise", "name": "Heel raises", "group": "ankles", "position": "standing", "level": "easy",
+      "summary": "Rising up on to the toes and lowering slowly strengthens the calf muscles and the Achilles tendon.",
+      "targets": ["gastrocnemius", "soleus"], "joints": ["ankle", "metatarsophalangeal"],
+      "dose": { "sets": 2, "reps": 10 },
+      "steps": [
+        "Stand with your feet hip-width apart, holding the back of a chair or a wall.",
+        "Rise up on to your toes as high as is comfortable.",
+        "Lower your heels slowly back to the floor."
+      ],
+      "tips": ["Take about three seconds to lower.", "When it gets easy, try one leg at a time."],
+      "avoidIf": ["It causes sharp pain in the calf or Achilles tendon."],
+      "motion": { "view": "side", "duration": 4, "frames": [
+        { "t": 0, "pose": {} },
+        { "t": 0.35, "pose": { "foot": { "flex": -30 } } },
+        { "t": 0.5, "pose": { "foot": { "flex": -30 } } },
+        { "t": 1, "pose": {} }
+      ] }
+    },
+    {
+      "id": "ankle-circles", "name": "Ankle circles", "group": "ankles", "position": "sitting", "level": "easy",
+      "summary": "Drawing slow circles with the foot keeps the ankle moving in every direction.",
+      "targets": ["tibialis-anterior", "fibularis", "gastrocnemius", "tibialis-posterior"], "joints": ["ankle", "subtalar-midfoot"],
+      "dose": { "reps": 10, "perSide": true },
+      "steps": [
+        "Sit with one foot lifted a little off the floor.",
+        "Slowly draw circles with your foot, moving from the ankle.",
+        "Do ten one way and ten the other, then swap feet."
+      ],
+      "tips": ["Make the circles as big as is comfortable; the leg stays still."],
+      "avoidIf": ["You have a fresh ankle injury that is very swollen or painful to move."],
+      "motion": { "view": "diagonal", "duration": 4, "prop": "chair", "frames": [
+        { "t": 0, "pose": { "leg:right": { "flex": -50 }, "thigh:right": { "flex": 8 }, "foot:right": { "flex": 20 } } },
+        { "t": 0.25, "pose": { "leg:right": { "flex": -50 }, "thigh:right": { "flex": 8 }, "foot:right": { "rot": 25 } } },
+        { "t": 0.5, "pose": { "leg:right": { "flex": -50 }, "thigh:right": { "flex": 8 }, "foot:right": { "flex": -35 } } },
+        { "t": 0.75, "pose": { "leg:right": { "flex": -50 }, "thigh:right": { "flex": 8 }, "foot:right": { "rot": -15 } } },
+        { "t": 1, "pose": { "leg:right": { "flex": -50 }, "thigh:right": { "flex": 8 }, "foot:right": { "flex": 20 } } }
+      ] }
+    },
+    {
+      "id": "calf-stretch", "name": "Wall calf stretch", "group": "ankles", "position": "standing", "level": "easy",
+      "summary": "Leaning into a wall with one leg back stretches the calf of the back leg.",
+      "targets": ["gastrocnemius", "soleus"], "joints": ["ankle"],
+      "dose": { "reps": 2, "holdS": 30, "perSide": true },
+      "steps": [
+        "Stand facing a wall with your hands on it at shoulder height.",
+        "Step one foot back, keeping that leg straight and the heel on the floor, toes pointing forward.",
+        "Bend the front knee and lean towards the wall until you feel a stretch in the calf of the back leg.",
+        "Hold, then swap legs."
+      ],
+      "tips": ["Bend the back knee slightly to move the stretch lower down the calf."],
+      "avoidIf": ["It causes sharp pain in the calf or Achilles tendon."],
+      "motion": { "view": "side", "duration": 6, "anchor": ["foot:right"], "frames": [
+        { "t": 0, "pose": {} },
+        { "t": 0.35, "pose": { "thigh:left": { "flex": 35 }, "leg:left": { "flex": 40 }, "foot:left": { "flex": 5 }, "thigh:right": { "flex": -20 }, "foot:right": { "flex": 18 }, "trunk": { "flex": 10 }, "arm": { "flex": 80 }, "forearm": { "flex": 25 } } },
+        { "t": 0.7, "pose": { "thigh:left": { "flex": 35 }, "leg:left": { "flex": 40 }, "foot:left": { "flex": 5 }, "thigh:right": { "flex": -20 }, "foot:right": { "flex": 18 }, "trunk": { "flex": 10 }, "arm": { "flex": 80 }, "forearm": { "flex": 25 } } },
+        { "t": 1, "pose": {} }
+      ] }
+    },
+    {
+      "id": "wrist-flexor-stretch", "name": "Wrist flexor stretch", "group": "wrists", "position": "standing", "level": "easy",
+      "summary": "With the arm straight and the palm up, the fingers are eased back to stretch the muscles on the inside of the forearm.",
+      "targets": ["forearm-flexors"], "joints": ["wrist"],
+      "dose": { "reps": 2, "holdS": 20, "perSide": true },
+      "steps": [
+        "Hold one arm out in front of you, elbow straight and palm facing up.",
+        "With the other hand, gently ease your fingers and palm down and back towards you.",
+        "Stop at a gentle stretch on the inside of the forearm and hold, then swap arms."
+      ],
+      "tips": ["Keep the elbow straight but not locked."],
+      "avoidIf": ["It causes pain or tingling in the hand."],
+      "motion": { "view": "diagonal", "duration": 6, "frames": [
+        { "t": 0, "pose": {} },
+        { "t": 0.3, "pose": { "arm:right": { "flex": 85 }, "hand:right": { "flex": -60 }, "arm:left": { "flex": 65, "hab": -25 }, "forearm:left": { "flex": 40 } } },
+        { "t": 0.7, "pose": { "arm:right": { "flex": 85 }, "hand:right": { "flex": -60 }, "arm:left": { "flex": 65, "hab": -25 }, "forearm:left": { "flex": 40 } } },
+        { "t": 1, "pose": {} }
+      ] }
+    },
+    {
+      "id": "wrist-extensor-stretch", "name": "Wrist extensor stretch", "group": "wrists", "position": "standing", "level": "easy",
+      "summary": "With the arm straight and the palm down, the hand is eased down to stretch the muscles on the back of the forearm.",
+      "targets": ["forearm-extensors"], "joints": ["wrist"],
+      "dose": { "reps": 2, "holdS": 20, "perSide": true },
+      "steps": [
+        "Hold one arm out in front of you, elbow straight and palm facing down.",
+        "Let the hand drop at the wrist and, with the other hand, gently ease it further down and towards you.",
+        "Stop at a gentle stretch on the back of the forearm and hold, then swap arms."
+      ],
+      "tips": ["Make a loose fist to feel the stretch more."],
+      "avoidIf": ["It causes pain or tingling in the hand."],
+      "motion": { "view": "diagonal", "duration": 6, "frames": [
+        { "t": 0, "pose": {} },
+        { "t": 0.3, "pose": { "arm:right": { "flex": 85 }, "forearm:right": { "rot": 160 }, "hand:right": { "flex": 65 }, "arm:left": { "flex": 65, "hab": -25 }, "forearm:left": { "flex": 40 } } },
+        { "t": 0.7, "pose": { "arm:right": { "flex": 85 }, "forearm:right": { "rot": 160 }, "hand:right": { "flex": 65 }, "arm:left": { "flex": 65, "hab": -25 }, "forearm:left": { "flex": 40 } } },
+        { "t": 1, "pose": {} }
+      ] }
+    }
+  ]
+}

@@ -32,7 +32,10 @@ const svgMap = (spec) => (typeof spec === 'string' ? { [views[0].id]: spec } : s
 const layers = await Promise.all(manifest.layers.map(async (l) => ({ ...l, data: await json(l.data) })));
 const links = (await Promise.all((manifest.links || []).map(json))).flatMap((f) => f.links || []);
 const regions = manifest.regions ? await json(manifest.regions.data) : { regions: [] };
-const raw = { layers, links, linkTypes: manifest.linkTypes, regions };
+const exercises = manifest.exercises ? await json(manifest.exercises.data) : null;
+const raw = { layers, links, linkTypes: manifest.linkTypes, regions, ...(exercises ? { exercises } : {}) };
+// the rig the exercises' motions play on (built by tools/model3d/build.py)
+const rig = manifest.model3d?.rig ? await json(manifest.model3d.rig) : null;
 
 const drawnTagged = new Map();
 const regionShapes = new Map();
@@ -63,7 +66,7 @@ const read = async (p, as) => (as === 'json' ? json(p) : readFile(new URL(p, roo
 const models = await modelsFrom(manifest, read);
 const skin = await skinFrom(manifest, read);
 
-const all = checkAll({ raw, manifest, drawnTagged, regionShapes, variants, models, skin });
+const all = checkAll({ raw, manifest, drawnTagged, regionShapes, variants, models, skin, rig });
 // languages (js/i18n.js): every one after the first (English, the source) against English
 const languages = manifest.languages || [];
 const enUi = languages[0]?.ui ? await json(languages[0].ui) : {};

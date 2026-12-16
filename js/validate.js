@@ -4,11 +4,13 @@
 import { Graph, parseKey } from './graph.js';
 import { forSex, sexTagProblems } from './sex.js';
 import { pluralForms, isPlural, textUnits, setAt, getAt, overlayOf, translated, unitId } from './i18n.js';
+import { createRig, targetsOf, anglesOf, addPose, AXES, POSITIONS } from './motion.js';
 
 // drawn: Map(view -> Set(structure key)), regionShapes: Map(view -> Set(region key)),
 // variants: [{ layer, view, style, keys: Set, base: Set }] a layer's drawing in another style and its default drawing's keys,
-// models: [{ layer, file, nodes: [{ name, key, sex }], listed: [key] | null }] the 3D model's .glb files (see modelsFrom)
-export function check({ graph, drawn, regionShapes, variants = [], models = [], sex = 'none' }) {
+// models: [{ layer, file, nodes: [{ name, key, sex }], listed: [key] | null }] the 3D model's .glb files (see modelsFrom),
+// rig: assets/3d/rig.json (the exercises' motions are checked against it), or null
+export function check({ graph, drawn, regionShapes, variants = [], models = [], sex = 'none', rig = null }) {
   const problems = [...graph.problems];
   const views = [...drawn.keys()];
   const all = new Set([...drawn.values()].flatMap((s) => [...s]));
@@ -69,6 +71,8 @@ export function check({ graph, drawn, regionShapes, variants = [], models = [], 
     for (const ref of refs) if (!graph.node(parseKey(ref).id)) problems.push(`Region "${r.id}" references unknown "${ref}"`);
   }
 
+  problems.push(...exerciseProblems(graph, rig));
+
   // the 3D model: every mesh is a structure of its own layer, with the side rules of the drawings; coverage is reported,
   // not required (the source has no female body, for one). Meshes of the other sex don't exist for this sex.
   const in3d = new Set();
@@ -108,9 +112,9 @@ const SEX_LABEL = { none: 'not set', female: 'female', male: 'male' };
 // raw: { layers, links, linkTypes, regions } as loaded. Problems found for every sex are listed once; the others are
 // prefixed with the sex they occur in ("[male] …").
 // skin: { file, regions: [region key], listed: [region key] | null } the 3D skin's areas (see modelsFrom), or null
-export function checkAll({ raw, manifest = null, sexes = ['none', 'female', 'male'], drawnTagged, regionShapes, variants = [], models = [], skin = null }) {
+export function checkAll({ raw, manifest = null, sexes = ['none', 'female', 'male'], drawnTagged, regionShapes, variants = [], models = [], skin = null, rig = null }) {
   const graphs = sexes.map((sex) => new Graph(forSex(raw, sex)));
-  const runs = sexes.map((sex, i) => ({ sex, ...check({ graph: graphs[i], drawn: drawnForSex(drawnTagged, sex), regionShapes, variants, models, sex }) }));
+  const runs = sexes.map((sex, i) => ({ sex, ...check({ graph: graphs[i], drawn: drawnForSex(drawnTagged, sex), regionShapes, variants, models, sex, rig }) }));
   const everywhere = runs[0].problems.filter((p) => runs.every((r) => r.problems.includes(p)));
   const problems = [...sexTagProblems(raw), ...(manifest ? manifestProblems(manifest, graphs[0], drawnForSex(drawnTagged, sexes[0])) : []), ...everywhere];
   // the skin's areas come from the region drawings (tools/model3d/skin.py): each must be an area for some sex
@@ -134,10 +138,12 @@ export function checkAll({ raw, manifest = null, sexes = ['none', 'female', 'mal
 
 // The manifest's "reading" (outside sources searched from a page) and "showcase" (first-screen scenes), against the
 // graph for the first sex setting (Not set: a scene must work whatever the sex) and the keys drawn per view.
-const READING_ON = new Set(['structure', 'group', 'region', 'issue']);
+const READING_ON = new Set(['structure', 'group', 'region', 'issue', 'exercise']);
 function manifestProblems(manifest, graph, drawn) {
   const out = [];
   const layerIds = new Set(manifest.layers.map((l) => l.id));
+  if (manifest.exercises && !manifest.exercises.data) out.push('manifest exercises: needs "data"');
+  if (manifest.exercises && !manifest.model3d?.rig) out.push('manifest exercises: model3d.rig names no rig (assets/3d/rig.json)');
   for (const r of manifest.reading || []) {
     const at = `manifest reading "${r.id || '?'}"`;
     if (!r.id || !r.name) out.push(`${at}: needs an id and a name`);
@@ -165,6 +171,87 @@ function manifestProblems(manifest, graph, drawn) {
     else if (![...drawn.values()].some((ks) => keys.some((k) => ks.has(k)))) out.push(`${at}: its focus isn't drawn in any view`);
     for (const id of s.hidden || []) if (!graph.node(id)) out.push(`${at}: unknown hidden "${id}"`);
   }
+  return out;
+}
+
+// The exercises (data/exercises.json) against the graph and the rig: what they work and move resolves, each has what
+// its page shows, an exercise is offered only under a "self-care" cause, and every motion names segments the rig has,
+// within its ranges, with keyframes from t = 0 to t = 1.
+const LEVELS = new Set(['easy', 'moderate']);
+const VIEWS = new Set(['front', 'back', 'side', 'left', 'diagonal', 'front-above', 'above']);
+function exerciseProblems(graph, rigJson) {
+  const out = [];
+  const rig = rigJson ? createRig(rigJson) : null;
+  const xd = graph.exercisesData;
+  for (const x of graph.exercises.values()) {
+    const at = `Exercise "${x.id}"`;
+    if (!x.name) out.push(`${at} has no name`);
+    if (!graph.exerciseGroups.has(x.group)) out.push(`${at}: unknown group "${x.group}"`);
+    if (!POSITIONS[x.position]) out.push(`${at}: unknown position "${x.position}" (see POSITIONS in js/motion.js)`);
+    if (!LEVELS.has(x.level)) out.push(`${at}: level must be easy or moderate`);
+    if (!x.summary) out.push(`${at} has no summary`);
+    if (!x.steps?.length) out.push(`${at} has no steps`);
+    const d = x.dose || {};
+    if (!(d.reps > 0 || d.holdS > 0)) out.push(`${at}: its dose needs reps or holdS`);
+    for (const k of Object.keys(d)) if (!['sets', 'reps', 'holdS', 'perSide'].includes(k)) out.push(`${at}: unknown dose field "${k}"`);
+    if (!x.targets?.length) out.push(`${at} works no muscle (targets)`);
+    for (const r of graph.expandRefs(x.targets || [])) {
+      const n = graph.node(parseKey(r).id);
+      if (!n) out.push(`${at} targets unknown "${r}"`);
+      else if (n.type !== 'muscle' && n.type !== 'connective') out.push(`${at} targets "${r}", which is a ${n.type}, not a muscle or tendon`);
+    }
+    for (const r of x.joints || []) {
+      const n = graph.node(parseKey(r).id);
+      if (!n) out.push(`${at} moves unknown joint "${r}"`);
+      else if (n.type !== 'joint') out.push(`${at} lists "${r}" under joints, but it is a ${n.type}`);
+    }
+    const m = x.motion;
+    if (!m?.frames?.length) { out.push(`${at} has no motion`); continue; }
+    const dirOk = Array.isArray(m.view) && m.view.length === 3 && m.view.every((v) => typeof v === 'number') && m.view.some((v) => v);
+    if (m.view && !VIEWS.has(m.view) && !dirOk) out.push(`${at}: unknown view "${m.view}" (a name in VIEWS, or a direction [x, y, z])`);
+    const ts = m.frames.map((f) => f.t);
+    if (ts[0] !== 0 || ts[ts.length - 1] !== 1) out.push(`${at}: its frames must run from t 0 to t 1`);
+    if (ts.some((t, i) => i && t < ts[i - 1])) out.push(`${at}: its frames are not in order of t`);
+    if (!rig) continue;
+    // each frame adds to its starting position's pose: the sums must lie within the rig's ranges, per segment
+    const base = POSITIONS[x.position]?.pose || {};
+    const seen = new Set();
+    for (const f of m.frames) {
+      for (const [target, a] of Object.entries(f.pose || {})) {
+        if (!targetsOf(rig, target, 'flex')) { out.push(`${at}: the rig has no segment or chain "${target}"`); continue; }
+        for (const axis of Object.keys(a || {})) {
+          if (!AXES.includes(axis)) { out.push(`${at}: "${target}" has an unknown motion "${axis}"`); continue; }
+          if (!rig.chains[target] && targetsOf(rig, target, axis).some(([i]) => !rig.segs[i].axes?.[axis])) out.push(`${at}: "${target}" can't ${axis} (no such axis in the rig)`);
+        }
+      }
+      const sum = addPose(base, f.pose);
+      for (const [target, a] of Object.entries(sum)) {
+        const range = rig.chains[target]?.range;
+        for (const [axis, v] of Object.entries(a)) {
+          const r = range?.[axis];
+          if (r && (v < r[0] - 0.5 || v > r[1] + 0.5)) out.push(`${at}: "${target}" ${axis} ${v} is outside the rig's range ${r[0]}…${r[1]} (t ${f.t})`);
+        }
+      }
+      const angles = anglesOf(rig, sum, { clamped: false });
+      for (const s of rig.segs) for (const axis of AXES) {
+        const r = s.range?.[axis], v = angles[s.i][axis];
+        const key = `${s.id} ${axis}`;
+        if (!r || seen.has(key) || (v >= r[0] - 0.5 && v <= r[1] + 0.5)) continue;
+        seen.add(key);
+        out.push(`${at}: ${s.id} ${axis} reaches ${Math.round(v)}°, outside the rig's range ${r[0]}…${r[1]} (t ${f.t}, with the position)`);
+      }
+    }
+    for (const a of m.anchor || []) if (!targetsOf(rig, a, 'flex')) out.push(`${at}: anchor "${a}" is no segment of the rig`);
+  }
+  for (const r of graph.regions.values()) {
+    for (const c of r.causes || []) {
+      if (!c.exercises?.length) continue;
+      if (c.urgency !== 'self-care') out.push(`Region "${r.id}": cause "${c.title}" offers exercises, but only self-care causes may`);
+      for (const id of c.exercises) if (!graph.exercises.has(id)) out.push(`Region "${r.id}": cause "${c.title}" offers unknown exercise "${id}"`);
+    }
+  }
+  if (graph.exercises.size && !xd.disclaimer) out.push('exercises.json has no disclaimer');
+  for (const id of graph.exercises.keys()) if (graph.nodes.has(id) || graph.regions.has(id)) out.push(`Exercise id "${id}" is also a structure or area id`);
   return out;
 }
 
@@ -200,8 +287,8 @@ export async function skinFrom(manifest, read) {
 }
 
 // langs: checkLang()'s results for the languages other than English
-export function validate({ raw, manifest = null, map, models = [], skin = null, langs = [] }) {
-  const all = checkAll({ raw, manifest, drawnTagged: map.drawnTagged(), regionShapes: map.regionsByView(), variants: map.variants(), models, skin });
+export function validate({ raw, manifest = null, map, models = [], skin = null, langs = [], rig = null }) {
+  const all = checkAll({ raw, manifest, drawnTagged: map.drawnTagged(), regionShapes: map.regionsByView(), variants: map.variants(), models, skin, rig });
   const problems = [...all.problems, ...langs.flatMap((l) => l.problems)];
   const summary = [all.summary.replace(/^\d+ issues?/, `${problems.length} issue${problems.length === 1 ? '' : 's'}`), ...langs.map((l) => l.summary)].join(' · ');
   console.group(`[Corpus] data check: ${summary}`);
@@ -245,7 +332,7 @@ export function checkLang({ manifest, raw, lang, enUi, source = null }) {
   const units = textUnits(manifest, raw);
   const enTree = {};
   for (const u of units) setAt(enTree[u.file] ||= {}, u.path, u.en);
-  const files = ['manifest', ...raw.layers.map((x) => x.id), 'regions', 'links'];
+  const files = ['manifest', ...raw.layers.map((x) => x.id), 'regions', ...(raw.exercises ? ['exercises'] : []), 'links'];
   const walk = (ov, en, path, file) => {
     for (const [k, v] of Object.entries(ov)) {
       const p = [...path, k];

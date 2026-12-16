@@ -11,14 +11,14 @@ export const TEXT_FIELDS = new Set(['name', 'summary', 'location', 'membersLabel
   'noJoints', 'listOnly', 'countLabel', 'rangeLabel', 'title', 'signs', 'note', 'text', 'disclaimer', 'emergency']);
 export const isTextField = (k) => TEXT_FIELDS.has(k) || /^[a-z]+Note$/.test(k);
 // arrays of text (a string, or { text, sex }) merged by index; aka is replaced as a whole (synonyms differ by language)
-export const TEXT_LISTS = new Set(['actions', 'functions', 'movements', 'redFlags']);
+export const TEXT_LISTS = new Set(['actions', 'functions', 'movements', 'redFlags', 'steps', 'tips', 'avoidIf', 'stopIf']);
 // arrays of objects merged by index, field by field
 export const ITEM_LISTS = new Set(['issues', 'members', 'causes', 'sexNotes']);
 // objects of text by key (sideNotes: { right, left })
 export const TEXT_MAPS = new Set(['sideNotes']);
 
 const basename = (p) => p.split('/').pop();
-// the files of one language: { ui, manifest, layers: { id: file }, regions, links: [file] } (data: null for English)
+// the files of one language: { ui, manifest, layers: { id: file }, regions, exercises, links: [file] } (data: null for English)
 export function langFiles(manifest, lang) {
   const L = (manifest.languages || []).find((x) => x.id === lang);
   if (!L) return null;
@@ -28,13 +28,14 @@ export function langFiles(manifest, lang) {
     manifest: dir ? `${dir}/manifest.json` : null,
     layers: dir ? Object.fromEntries(manifest.layers.map((l) => [l.id, `${dir}/${basename(l.data)}`])) : {},
     regions: dir && manifest.regions ? `${dir}/${basename(manifest.regions.data)}` : null,
+    exercises: dir && manifest.exercises ? `${dir}/${basename(manifest.exercises.data)}` : null,
     links: dir ? (manifest.links || []).map((u) => `${dir}/${basename(u)}`) : [],
   };
 }
 // every file of every language (the offline save)
 export const allLangFiles = (manifest) => (manifest.languages || []).flatMap((L) => {
   const f = langFiles(manifest, L.id);
-  return [f.ui, f.manifest, ...Object.values(f.layers), f.regions, ...f.links].filter(Boolean);
+  return [f.ui, f.manifest, ...Object.values(f.layers), f.regions, f.exercises, ...f.links].filter(Boolean);
 });
 
 // Read a language's overlays with read(url) -> JSON (a missing file is an empty overlay)
@@ -44,13 +45,13 @@ export async function loadLang(manifest, lang, read) {
   // a file that isn't there (HTTP 404) is an empty overlay; no network (fetch's TypeError) fails the whole language,
   // so it isn't shown half in English, and main.js tries again next time
   const opt = (u) => (u ? read(u).catch((err) => { if (err instanceof TypeError) throw err; return {}; }) : Promise.resolve({}));
-  const [ui, man, layerOvs, regions, links] = await Promise.all([
+  const [ui, man, layerOvs, regions, exercises, links] = await Promise.all([
     opt(f.ui), opt(f.manifest),
     Promise.all(Object.entries(f.layers).map(async ([id, u]) => [id, await opt(u)])),
-    opt(f.regions), Promise.all(f.links.map(opt)),
+    opt(f.regions), opt(f.exercises), Promise.all(f.links.map(opt)),
   ]);
   return {
-    id: lang, ui, manifest: man, layers: Object.fromEntries(layerOvs), regions,
+    id: lang, ui, manifest: man, layers: Object.fromEntries(layerOvs), regions, exercises,
     links: { notes: Object.assign({}, ...links.map((x) => x.notes || {})) },
   };
 }
@@ -155,10 +156,10 @@ export function localizeManifest(manifest, ov) {
   };
 }
 
-// raw: { layers, links, linkTypes, regions } as main.js and tools/check.mjs load it (English); lang: loadLang()'s
-// result. Returns the same shape in that language. English (or no overlays) returns raw itself.
+// raw: { layers, links, linkTypes, regions, exercises } as main.js and tools/check.mjs load it (English); lang:
+// loadLang()'s result. Returns the same shape in that language. English (or no overlays) returns raw itself.
 export function forLang(raw, lang) {
-  if (!lang || (!lang.manifest && !Object.keys(lang.layers || {}).length && !lang.regions)) return raw;
+  if (!lang || (!lang.manifest && !Object.keys(lang.layers || {}).length && !lang.regions && !lang.exercises)) return raw;
   const ovm = lang.manifest || {};
   const entries = (arr, byId) => (arr ? arr.map((x) => mergeText(x, entryOv(byId, x))) : arr);
   const layers = raw.layers.map((L) => {
@@ -174,12 +175,19 @@ export function forLang(raw, lang) {
   const rd = raw.regions || { regions: [] };
   const top = mergeText({ disclaimer: rd.disclaimer, emergency: rd.emergency, redFlags: rd.redFlags }, { disclaimer: ro.disclaimer, emergency: ro.emergency, redFlags: ro.redFlags });
   const regions = { ...rd, ...Object.fromEntries(Object.entries(top).filter(([k]) => k in rd)), regions: entries(rd.regions, ro.regions) };
-  return { ...raw, layers, links, linkTypes: localizeManifest({ linkTypes: raw.linkTypes }, ovm).linkTypes, regions };
+  let exercises = raw.exercises;
+  if (exercises) {
+    const xo = lang.exercises || {};
+    const xt = mergeText({ disclaimer: exercises.disclaimer, stopIf: exercises.stopIf }, { disclaimer: xo.disclaimer, stopIf: xo.stopIf });
+    exercises = { ...exercises, ...Object.fromEntries(Object.entries(xt).filter(([k]) => k in exercises)),
+      groups: entries(exercises.groups, xo.groups), exercises: entries(exercises.exercises, xo.exercises) };
+  }
+  return { ...raw, layers, links, linkTypes: localizeManifest({ linkTypes: raw.linkTypes }, ovm).linkTypes, regions, ...(exercises ? { exercises } : {}) };
 }
 
 // ------------------------------------------------------------------ text units (the data check and tools/i18n.mjs)
-// Every English string a language can translate, as { file, path, en }: file is "manifest", "regions", "links" or a
-// layer id, and path addresses the same string in that file's overlay (["structures", "femur", "issues", 0, "name"]).
+// Every English string a language can translate, as { file, path, en }: file is "manifest", "regions", "exercises",
+// "links" or a layer id, and path addresses the same string in that file's overlay (["structures", "femur", "issues", 0, "name"]).
 // aka is one unit (a list, replaced whole).
 function entryUnits(obj, base, out) {
   for (const [k, v] of Object.entries(obj)) {
@@ -221,6 +229,16 @@ export function textUnits(manifest, raw) {
   const key = entryKeys(rd.regions || []);
   for (const x of rd.regions || []) entryUnits(x, ['regions', key(x)], r);
   push('regions', r);
+  const xd = raw.exercises;
+  if (xd) {
+    const x = [];
+    entryUnits({ disclaimer: xd.disclaimer, stopIf: xd.stopIf }, [], x);
+    for (const sec of ['groups', 'exercises']) {
+      const key = entryKeys(xd[sec] || []);
+      for (const e of xd[sec] || []) entryUnits(e, [sec, key(e)], x);
+    }
+    push('exercises', x);
+  }
   const notes = [...new Set(raw.links.map((l) => l.note).filter(nonEmpty))];
   push('links', notes.map((n) => ({ path: ['notes', n], en: n })));
   return out;
@@ -238,7 +256,8 @@ export function setAt(obj, path, v) {
   return obj;
 }
 // a language's overlay of one file (as loadLang() returns them)
-export const overlayOf = (lang, file) => (file === 'manifest' ? lang?.manifest : file === 'regions' ? lang?.regions : file === 'links' ? lang?.links : lang?.layers?.[file]) || {};
+export const overlayOf = (lang, file) => (file === 'manifest' ? lang?.manifest : file === 'regions' ? lang?.regions : file === 'exercises' ? lang?.exercises
+  : file === 'links' ? lang?.links : lang?.layers?.[file]) || {};
 export const translated = (v) => (Array.isArray(v) ? v.length > 0 : nonEmpty(v));
 // where a language's source.json is kept: next to its ui.json
 export const sourceFile = (manifest, lang) => {

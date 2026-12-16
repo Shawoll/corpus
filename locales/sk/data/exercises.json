@@ -1,0 +1,367 @@
+{
+ "disclaimer": "Toto sú všeobecné, jemné cviky, nie liečebný plán. Nenahrádzajú radu lekára ani fyzioterapeuta, ktorí vedia povedať, čo je vhodné práve pre vás. Začnite pomaly, v rozsahu, ktorý je vám príjemný.",
+ "stopIf": [
+  "Ostrá bolesť alebo bolesť, ktorá sa stále zhoršuje",
+  "Necitlivosť, mravčenie alebo slabosť v ruke či nohe",
+  "Závrat, pocit na odpadnutie alebo dýchavičnosť",
+  "Bolesť na hrudi alebo búšenie srdca"
+ ],
+ "groups": {
+  "neck": { "name": "Krk" },
+  "shoulders": { "name": "Ramená" },
+  "back": { "name": "Chrbát" },
+  "core": { "name": "Stred tela" },
+  "hips": { "name": "Bedrá" },
+  "knees": { "name": "Kolená" },
+  "ankles": { "name": "Členky a chodidlá" },
+  "wrists": { "name": "Zápästia a predlaktia" }
+ },
+ "exercises": {
+  "chin-tuck": {
+   "name": "Zasunutie brady",
+   "summary": "Posúva hlavu dozadu nad ramená. Uľavuje pri predsunutom držaní hlavy a jemne naťahuje zadnú stranu krku.",
+   "steps": [
+    "Seďte alebo stojte vzpriamene, ramená uvoľnené, pozerajte rovno pred seba.",
+    "Posuňte hlavu rovno dozadu, akoby ste robili dvojitú bradu. Oči nechajte v rovine: hlavu nezakláňajte ani nepredkláňajte.",
+    "Niekoľko sekúnd vydržte, pocítite jemný ťah na spodine lebky.",
+    "Uvoľnite sa späť do východiskovej polohy."
+   ],
+   "tips": ["Pohyb je malý: stačí pár centimetrov.", "Prst na brade vám pomôže viesť ju dozadu."],
+   "avoidIf": ["Vyvoláva bolesť, mravčenie alebo závrat."]
+  },
+  "neck-side-bend": {
+   "name": "Úklon krku",
+   "summary": "Ucho sa nakláňa k ramenu, čím sa naťahuje bočná strana krku a vrch ramena.",
+   "steps": [
+    "Seďte alebo stojte vzpriamene s uvoľnenými ramenami.",
+    "Pomaly nakloňte hlavu tak, aby sa ucho priblížilo k ramenu na tej istej strane. Stále pozerajte dopredu.",
+    "Zastavte sa, keď pocítite jemný ťah na druhej strane krku, a vydržte pri pokojnom dýchaní.",
+    "Vráťte hlavu do stredu a zopakujte na druhú stranu."
+   ],
+   "tips": ["Opačné rameno nechajte dole; tou rukou sa môžete držať okraja stoličky.", "Hlavu si neťahajte rukou."],
+   "avoidIf": ["Vyvoláva bolesť alebo mravčenie do ruky."]
+  },
+  "neck-rotation": {
+   "name": "Otáčanie hlavy",
+   "summary": "Pomalé otáčanie hlavy zo strany na stranu udržiava krk v pohybe.",
+   "steps": [
+    "Seďte alebo stojte vzpriamene a pozerajte rovno pred seba.",
+    "Pomaly otočte hlavu, akoby ste sa pozerali cez rameno, len kam je to príjemné.",
+    "Chvíľu vydržte, potom sa otočte cez stred na druhú stranu."
+   ],
+   "tips": ["Pri otáčaní držte bradu v rovine.", "Hýbte sa pomaly: nejde o rýchlosť ani rozsah."],
+   "avoidIf": ["Spôsobuje závrat alebo bolesť či mravčenie do ruky."]
+  },
+  "shoulder-rolls": {
+   "name": "Krúženie ramenami",
+   "summary": "Krúženie ramien hore, dozadu a dole uvoľní krk a hornú časť chrbta po dlhom sedení.",
+   "steps": [
+    "Stojte alebo seďte vzpriamene s rukami voľne pozdĺž tela.",
+    "Zdvihnite obe ramená k ušiam.",
+    "Stiahnite ich dozadu a potom ich nechajte klesnúť.",
+    "Robte pomalé, plynulé kruhy; po desiatich skúste desať opačným smerom."
+   ],
+   "tips": ["Pri zdvíhaní ramien sa nadýchnite, pri klesaní vydýchnite."],
+   "avoidIf": ["Máte bolestivé alebo čerstvo zranené rameno."]
+  },
+  "scapular-squeeze": {
+   "name": "Sťahovanie lopatiek",
+   "summary": "Lopatky sa sťahujú dozadu k sebe a posilňujú svaly medzi nimi, ktoré podporujú vzpriamené držanie tela.",
+   "steps": [
+    "Stojte alebo seďte vzpriamene, ruky pozdĺž tela a lakte pokrčené.",
+    "Jemne stiahnite lopatky dozadu k sebe, akoby ste medzi nimi držali ceruzku.",
+    "Ramená nechajte dole, ďaleko od uší, a vydržte.",
+    "Uvoľnite a zopakujte."
+   ],
+   "tips": ["Krk nechajte uvoľnený a bradu v rovine.", "Neprehýbajte sa v drieku."],
+   "avoidIf": ["Spôsobuje bolesť ramena alebo krku."]
+  },
+  "doorway-chest-stretch": {
+   "name": "Strečing hrudníka vo dverách",
+   "summary": "Otvára prednú stranu hrudníka a ramien, ktorá sa skracuje pri dlhom sedení v predklone.",
+   "steps": [
+    "Postavte sa do dverí a oprite predlaktia o zárubňu, lakte vo výške ramien a pokrčené do pravého uhla.",
+    "Vykročte jednou nohou dopredu a jemne sa nakloňte cez dvere, kým nepocítite ťah cez hrudník.",
+    "Vydržte pri pokojnom dýchaní, potom ustúpte späť."
+   ],
+   "tips": ["Chrbát držte rovno a ramená dole.", "Lakte o kúsok zdvihnite alebo znížte, ťah sa tým presunie."],
+   "avoidIf": ["Mali ste niekedy vykĺbené rameno alebo strečing vyvoláva bolesť či mravčenie v rukách."]
+  },
+  "wall-angels": {
+   "name": "Anjel pri stene",
+   "summary": "Ruky sa posúvajú hore a dole po stene a zapájajú svaly, ktoré hýbu lopatkami a stabilizujú ich.",
+   "steps": [
+    "Postavte sa chrbtom k stene, chodidlá kúsok od nej.",
+    "Zdvihnite ruky do tvaru bránky: lakte vo výške ramien, pokrčené do pravého uhla, chrbty rúk k stene.",
+    "Pomaly posúvajte ruky hore po stene, kam je to príjemné, a potom späť dole."
+   ],
+   "tips": ["Ruky sa nemusia dotýkať steny: choďte len tam, kam to ide bez bolesti.", "Driek nechajte jemne pritlačený k stene."],
+   "avoidIf": ["Zdvíhanie rúk bolí alebo máte čerstvé zranenie ramena."]
+  },
+  "cross-body-stretch": {
+   "name": "Strečing ramena cez telo",
+   "summary": "Ruka pritiahnutá cez hrudník naťahuje zadnú stranu ramena.",
+   "steps": [
+    "Stojte alebo seďte vzpriamene.",
+    "Preneste jednu ruku cez hrudník vo výške ramien.",
+    "Druhou rukou ju nad lakťom jemne pritiahnite bližšie, kým nepocítite ťah vzadu na ramene.",
+    "Vydržte, potom vymeňte strany."
+   ],
+   "tips": ["Rameno naťahovanej ruky nechajte dole a uvoľnené."],
+   "avoidIf": ["Vpredu na ramene vás pichá."]
+  },
+  "open-book": {
+   "name": "Otvorená kniha",
+   "summary": "Rotácia v ľahu, ktorá otáča hornú časť chrbta a otvára hrudník, zatiaľ čo bedrá a kolená zostávajú na mieste.",
+   "steps": [
+    "Ľahnite si na bok, bedrá a kolená pokrčené do pravého uhla, pod hlavou vankúš.",
+    "Vystrite obe ruky pred seba, dlane k sebe.",
+    "Kolená nechajte spolu, zdvihnite hornú ruku a otvorte ju ako knihu k podlahe za vami; hlava a hrudník sa otáčajú s ňou.",
+    "Choďte len tam, kam je to príjemné, chvíľu vydržte a ruku vráťte späť."
+   ],
+   "tips": ["Pri otváraní vydýchnite.", "Ruka nemusí dosiahnuť na podlahu."],
+   "avoidIf": ["V ľahu na boku vás bolí rameno alebo rotácia vyvoláva bolesť chrbta."]
+  },
+  "cat-cow": {
+   "name": "Mačka a krava",
+   "summary": "Na štyroch sa chrbát vyhrbí a potom jemne prehne, čím celá chrbtica prejde svojím rozsahom.",
+   "steps": [
+    "Kľaknite si na štyri, dlane pod ramenami a kolená pod bedrami.",
+    "S výdychom vyhrbte chrbát k stropu a nechajte hlavu klesnúť.",
+    "S nádychom nechajte chrbát jemne prehnúť a mierne zdvihnite hlavu a kostrč.",
+    "Pomaly prechádzajte medzi oboma polohami."
+   ],
+   "tips": ["Na každú stranu choďte len tak ďaleko, ako je to príjemné.", "Pod kolenami pomôže podložka."],
+   "avoidIf": ["Kľačanie bolí kolená alebo zápästia (skúste to radšej v sede)."]
+  },
+  "childs-pose": {
+   "name": "Poloha dieťaťa",
+   "summary": "Zo štvornožky si sadnete k pätám, čím sa jemne naťahuje driek, bedrá a boky chrbta.",
+   "steps": [
+    "Začnite na štyroch, kolená na šírku bedier.",
+    "Posaďte sa bedrami k pätám a nechajte hrudník klesnúť k stehnám.",
+    "Ruky natiahnite dopredu po podlahe a ak sa dá, oprite si čelo.",
+    "Vydržte pri pomalom dýchaní, potom sa vráťte na štyri."
+   ],
+   "tips": ["Vankúš medzi pätami a zadkom alebo pod hrudníkom polohu zjemní."],
+   "avoidIf": ["Pri kľačaní alebo úplnom pokrčení kolien vás bolia kolená."]
+  },
+  "pelvic-tilt": {
+   "name": "Podsadenie panvy",
+   "summary": "V ľahu na chrbte sa panva podsadí, driek sa jemne pritlačí k podlahe a zapoja sa hlboké brušné svaly.",
+   "steps": [
+    "Ľahnite si na chrbát, kolená pokrčené, chodidlá na podlahe.",
+    "Stiahnite brušné svaly a jemne pritlačte driek k podlahe, panvu mierne podsaďte.",
+    "Vydržte pri normálnom dýchaní, potom uvoľnite."
+   ],
+   "tips": ["Pohyb je malý; zadok zostáva na podlahe.", "Dýchajte ďalej: nezadržiavajte dych."],
+   "avoidIf": ["Vyvoláva bolesť chrbta alebo bolesť do nohy."]
+  },
+  "knee-to-chest": {
+   "name": "Koleno k hrudníku",
+   "summary": "V ľahu na chrbte sa jedno koleno priťahuje k hrudníku a naťahuje driek a sedací sval.",
+   "steps": [
+    "Ľahnite si na chrbát, nohy vystreté alebo kolená pokrčené.",
+    "Zdvihnite jedno koleno a chyťte ho oboma rukami, za stehno alebo na holeni.",
+    "Jemne ho priťahujte k hrudníku, kým nepocítite ťah v drieku a v sedacom svale.",
+    "Vydržte, potom nohu položte a vymeňte."
+   ],
+   "tips": ["Hlavu a ramená nechajte uvoľnené na podlahe."],
+   "avoidIf": ["Máte náhradu bedrového kĺbu (opýtajte sa, ako ďaleko ho smiete pokrčiť) alebo cvik vyvoláva bolesť do nohy."]
+  },
+  "lower-trunk-rotation": {
+   "name": "Prekladanie kolien",
+   "summary": "V ľahu na chrbte s pokrčenými kolenami sa kolená jemne prekladajú zo strany na stranu a rozhýbu driek.",
+   "steps": [
+    "Ľahnite si na chrbát, kolená pokrčené a spolu, chodidlá na podlahe.",
+    "Ramená nechajte na podlahe a pomaly nechajte obe kolená klesnúť na jednu stranu, kam je to príjemné.",
+    "Vráťte ich do stredu a nechajte klesnúť na druhú stranu."
+   ],
+   "tips": ["Ruky roztiahnite do strán, ramená tak zostanú dole.", "Malé pohyby úplne stačia."],
+   "avoidIf": ["Vyvoláva bolesť chrbta alebo bolesť do nohy."]
+  },
+  "bird-dog": {
+   "name": "Vtáčik a psík",
+   "summary": "Na štyroch sa jedna ruka a opačná noha natiahnu, kým trup zostáva stabilný; zapája chrbtové a sedacie svaly naraz.",
+   "steps": [
+    "Kľaknite si na štyri, dlane pod ramenami, kolená pod bedrami, chrbát rovný.",
+    "Jemne stiahnite brušné svaly.",
+    "Pomaly natiahnite jednu ruku dopredu a opačnú nohu dozadu, kým nie sú v jednej línii s telom.",
+    "Chvíľu vydržte bez toho, aby sa chrbát prehol alebo pretočil, potom sa vráťte a vymeňte strany."
+   ],
+   "tips": ["Ak je to naraz príliš vratké, začnite len rukou alebo len nohou.", "Predstavte si, že máte na drieku pohár vody."],
+   "avoidIf": ["Kľačanie bolí kolená alebo zápästia, alebo cvik vyvoláva bolesť chrbta."]
+  },
+  "dead-bug": {
+   "name": "Mŕtvy chrobák",
+   "summary": "V ľahu na chrbte so zdvihnutými rukami a nohami sa jedna ruka a opačná noha pomaly spúšťajú, kým driek zostáva v pokoji.",
+   "steps": [
+    "Ľahnite si na chrbát, ruky smerujú k stropu, bedrá a kolená pokrčené do pravého uhla.",
+    "Driek jemne pritlačte k podlahe.",
+    "Pomaly spúšťajte jednu ruku za hlavu a opačnú nohu vystierajte k podlahe tak, aby sa chrbát neprehol.",
+    "Vráťte sa a vymeňte strany."
+   ],
+   "tips": ["Spúšťajte len tak nízko, kým driek zostáva na podlahe.", "Pri spúšťaní vydýchnite."],
+   "avoidIf": ["Vyvoláva bolesť chrbta alebo sa vám chrbát prehýba."]
+  },
+  "glute-bridge": {
+   "name": "Mostík",
+   "summary": "V ľahu na chrbte s pokrčenými kolenami sa bedrá zdvihnú, kým telo netvorí rovnú líniu od ramien po kolená.",
+   "steps": [
+    "Ľahnite si na chrbát, kolená pokrčené, chodidlá na podlahe na šírku bedier, ruky pozdĺž tela.",
+    "Stiahnite sedacie svaly a zdvihnite bedrá, kým ramená, bedrá a kolená nie sú v jednej línii.",
+    "Chvíľu vydržte, potom pomaly spustite."
+   ],
+   "tips": ["Zatlačte do piat.", "Neprehýbajte chrbát, aby ste boli vyššie."],
+   "avoidIf": ["Vyvoláva bolesť chrbta alebo zadnej strany stehna."]
+  },
+  "clamshell": {
+   "name": "Mušľa",
+   "summary": "V ľahu na boku s pokrčenými kolenami sa horné koleno otvára ako mušľa a zapája svaly na boku bedra.",
+   "steps": [
+    "Ľahnite si na bok, bedrá a kolená pokrčené, chodidlá spolu, hlava na ruke alebo na vankúši.",
+    "Chodidlá nechajte spolu a zdvihnite horné koleno, ako vysoko sa dá bez toho, aby sa bedrá vytáčali dozadu.",
+    "Pomaly ho spustite a zopakujte. Potom sa otočte na druhú stranu."
+   ],
+   "tips": ["Horné bedro držte nad spodným; ruka položená na ňom vám povie, či sa vytáča."],
+   "avoidIf": ["Vyvoláva bolesť na vonkajšej strane bedra."]
+  },
+  "hip-flexor-stretch": {
+   "name": "Strečing bedrových flexorov v kľaku",
+   "summary": "Výpad v polokľaku, ktorý naťahuje prednú stranu bedra zadnej nohy, ktorá sa skracuje pri dlhom sedení.",
+   "steps": [
+    "Kľaknite si na jedno koleno na podložku, druhé chodidlo na podlahe pred vami, obe kolená približne v pravom uhle.",
+    "Kostrč mierne podsaďte a trup držte vzpriamene.",
+    "Jemne preneste váhu dopredu, kým nepocítite ťah na prednej strane bedra kľačiacej nohy.",
+    "Vydržte, potom vymeňte nohy."
+   ],
+   "tips": ["Kvôli rovnováhe sa držte stoličky.", "Neprehýbajte sa v drieku, aby ste šli ďalej."],
+   "avoidIf": ["Kľačanie bolí koleno."]
+  },
+  "figure-four-stretch": {
+   "name": "Strečing sedacieho svalu „štvorka“",
+   "summary": "V ľahu na chrbte s členkom prekríženým cez opačné koleno jemné pritiahnutie naťahuje hlboké sedacie svaly.",
+   "steps": [
+    "Ľahnite si na chrbát, kolená pokrčené, chodidlá na podlahe.",
+    "Prekrížte jeden členok cez opačné koleno a nechajte prekrížené koleno klesnúť von.",
+    "Chyťte stehno opornej nohy zospodu a jemne ho priťahujte k sebe, kým nepocítite ťah v sedacom svale.",
+    "Vydržte, potom vymeňte strany."
+   ],
+   "tips": ["Hlavu a ramená nechajte na podlahe; ak nedočiahnete, pomôže uterák okolo stehna."],
+   "avoidIf": ["Máte náhradu bedrového kĺbu (najprv sa opýtajte) alebo vás pichá vpredu v bedre."]
+  },
+  "sit-to-stand": {
+   "name": "Postavenie sa zo sedu",
+   "summary": "Pomalé vstávanie zo stoličky a sadanie späť bez pomoci rúk posilňuje stehná a sedacie svaly na bežný život.",
+   "steps": [
+    "Seďte bližšie k prednej hrane pevnej stoličky, chodidlá na podlahe na šírku bedier, mierne za kolenami.",
+    "Trochu sa predkloňte a postavte sa, zatlačte do chodidiel, ak to ide, bez pomoci rúk.",
+    "Postavte sa vzpriamene, potom si pomaly a kontrolovane sadnite späť."
+   ],
+   "tips": ["Na začiatku si podľa potreby pomôžte rukami o opierky.", "Vyššie sedadlo cvik uľahčí."],
+   "avoidIf": ["Bez niekoho nablízku si nie ste istý na nohách."]
+  },
+  "mini-squat": {
+   "name": "Mini drep",
+   "summary": "Plytký drep s váhou v pätách zapája stehná a sedacie svaly bez hlbokého pokrčenia kolien.",
+   "steps": [
+    "Postavte sa, chodidlá na šírku bedier; ak chcete, držte sa operadla stoličky.",
+    "Pokrčte kolená a mierne vysuňte bedrá dozadu, akoby ste si začínali sadať, päty nechajte na podlahe.",
+    "Choďte len kúsok dole, kolená nad prstami, a postavte sa späť."
+   ],
+   "tips": ["Hrudník držte hore a váhu rozloženú po celých chodidlách."],
+   "avoidIf": ["Spôsobuje bolesť kolena, ktorá pretrváva aj po skončení."]
+  },
+  "straight-leg-raise": {
+   "name": "Zdvíhanie vystretej nohy",
+   "summary": "V ľahu na chrbte sa vystretá noha pomaly zdvíha a spúšťa a zapája prednú stranu stehna bez pokrčenia kolena.",
+   "steps": [
+    "Ľahnite si na chrbát, jedno koleno pokrčené a druhá noha vystretá.",
+    "Spevnite prednú stranu stehna vystretej nohy a zdvihnite ju do výšky pokrčeného kolena.",
+    "Chvíľu vydržte a pomaly ju spustite. Po sérii vymeňte nohy."
+   ],
+   "tips": ["Koleno zdvíhanej nohy držte vystreté a špičku pritiahnutú."],
+   "avoidIf": ["Vyvoláva bolesť v drieku."]
+  },
+  "hamstring-stretch": {
+   "name": "Strečing zadnej strany stehna v ľahu",
+   "summary": "V ľahu na chrbte sa jedna vystretá noha zdvihne a podrží, čím sa naťahuje zadná strana stehna.",
+   "steps": [
+    "Ľahnite si na chrbát, jedno koleno pokrčené a to chodidlo na podlahe.",
+    "Zdvihnite druhú nohu a chyťte ju za stehno, alebo si okolo chodidla prehoďte uterák.",
+    "Vystrite koleno, kam je to príjemné, kým nepocítite ťah na zadnej strane stehna.",
+    "Vydržte pri normálnom dýchaní, potom vymeňte nohy."
+   ],
+   "tips": ["Koleno môže zostať mierne pokrčené.", "Hlavu nechajte dole a ramená uvoľnené."],
+   "avoidIf": ["Vyvoláva bolesť alebo mravčenie po zadnej strane nohy."]
+  },
+  "quad-stretch": {
+   "name": "Strečing prednej strany stehna v stoji",
+   "summary": "V stoji na jednej nohe sa päta druhej priťahuje k zadku a naťahuje sa predná strana stehna.",
+   "steps": [
+    "Postavte sa vzpriamene a jednou rukou sa držte steny alebo stoličky.",
+    "Pokrčte druhé koleno a chyťte za sebou ten členok.",
+    "Jemne priťahujte pätu k zadku, kolená vedľa seba, kým nepocítite ťah na prednej strane stehna.",
+    "Vydržte, potom vymeňte nohy."
+   ],
+   "tips": ["Radšej mierne podsaďte kostrč, ako by ste sa prehýbali v chrbte.", "Ak nedočiahnete, pomôže uterák okolo členka."],
+   "avoidIf": ["Úplné pokrčenie kolena bolí alebo bez opory nemáte dobrú rovnováhu."]
+  },
+  "heel-raise": {
+   "name": "Výpony na špičky",
+   "summary": "Zdvíhanie na špičky a pomalé spúšťanie posilňuje lýtkové svaly a Achillovu šľachu.",
+   "steps": [
+    "Postavte sa, chodidlá na šírku bedier, a držte sa operadla stoličky alebo steny.",
+    "Vystúpte na špičky, ako vysoko je to príjemné.",
+    "Pomaly spustite päty späť na podlahu."
+   ],
+   "tips": ["Spúšťajte asi tri sekundy.", "Keď to ide ľahko, skúste jednu nohu naraz."],
+   "avoidIf": ["Vyvoláva ostrú bolesť v lýtku alebo Achillovej šľache."]
+  },
+  "ankle-circles": {
+   "name": "Krúženie členkom",
+   "summary": "Pomalé krúženie chodidlom udržiava členok v pohybe vo všetkých smeroch.",
+   "steps": [
+    "Seďte a jedno chodidlo zdvihnite kúsok od podlahy.",
+    "Pomaly krúžte chodidlom, pohyb vychádza z členka.",
+    "Desať kruhov jedným smerom a desať druhým, potom vymeňte chodidlá."
+   ],
+   "tips": ["Kruhy robte také veľké, ako je to príjemné; noha zostáva v pokoji."],
+   "avoidIf": ["Máte čerstvé zranenie členka, ktorý je veľmi opuchnutý alebo pri pohybe bolí."]
+  },
+  "calf-stretch": {
+   "name": "Strečing lýtka pri stene",
+   "summary": "Predklon k stene s jednou nohou vzadu naťahuje lýtko zadnej nohy.",
+   "steps": [
+    "Postavte sa čelom k stene a oprite si o ňu dlane vo výške ramien.",
+    "Jednou nohou ustúpte dozadu, tú nohu nechajte vystretú a pätu na podlahe, prsty smerujú dopredu.",
+    "Pokrčte predné koleno a nakloňte sa k stene, kým nepocítite ťah v lýtku zadnej nohy.",
+    "Vydržte, potom vymeňte nohy."
+   ],
+   "tips": ["Mierne pokrčte zadné koleno, ťah sa presunie nižšie do lýtka."],
+   "avoidIf": ["Vyvoláva ostrú bolesť v lýtku alebo Achillovej šľache."]
+  },
+  "wrist-flexor-stretch": {
+   "name": "Strečing ohýbačov zápästia",
+   "summary": "S vystretou rukou a dlaňou hore sa prsty jemne ťahajú dozadu a naťahujú svaly na vnútornej strane predlaktia.",
+   "steps": [
+    "Natiahnite jednu ruku pred seba, lakeť vystretý a dlaň hore.",
+    "Druhou rukou jemne ťahajte prsty a dlaň dole a k sebe.",
+    "Zastavte sa pri jemnom ťahu na vnútornej strane predlaktia a vydržte, potom vymeňte ruky."
+   ],
+   "tips": ["Lakeť držte vystretý, ale nie zamknutý."],
+   "avoidIf": ["Vyvoláva bolesť alebo mravčenie v ruke."]
+  },
+  "wrist-extensor-stretch": {
+   "name": "Strečing vystieračov zápästia",
+   "summary": "S vystretou rukou a dlaňou dole sa ruka jemne skláňa a naťahujú sa svaly na chrbtovej strane predlaktia.",
+   "steps": [
+    "Natiahnite jednu ruku pred seba, lakeť vystretý a dlaň dole.",
+    "Nechajte ruku v zápästí klesnúť a druhou rukou ju jemne pritlačte ďalej dole a k sebe.",
+    "Zastavte sa pri jemnom ťahu na chrbtovej strane predlaktia a vydržte, potom vymeňte ruky."
+   ],
+   "tips": ["Ak ruku zľahka zovriete v päsť, pocítite ťah viac."],
+   "avoidIf": ["Vyvoláva bolesť alebo mravčenie v ruke."]
+  }
+ }
+}

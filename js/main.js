@@ -67,7 +67,7 @@ async function boot() {
     if (!langLoads.has(id)) langLoads.set(id, loadLang(manifest, id, (u) => load(u)).catch((err) => { langLoads.delete(id); throw err; }));
     return langLoads.get(id);
   };
-  const [datas, svgs, linkFiles, regionsData, regionSvgs, modelIndex, enLang, firstLang] = await Promise.all([
+  const [datas, svgs, linkFiles, regionsData, regionSvgs, modelIndex, enLang, firstLang, exercisesData] = await Promise.all([
     Promise.all(manifest.layers.map((l) => load(l.data))),
     Promise.all(manifest.layers.map((l) => loadSvgs(l.svg))),
     Promise.all((manifest.links || []).map((u) => load(u))),
@@ -77,6 +77,7 @@ async function boot() {
     modelView && manifest.model3d ? load(manifest.model3d.keys).catch(() => null) : null,
     getLang(languages[0].id).catch(() => null),
     getLang(startLang).catch(() => null),
+    manifest.exercises ? load(manifest.exercises.data).catch(() => null) : null,
   ]);
   const enUi = enLang?.ui || {};
   // the language on show: its strings (t), the manifest's names in it (man) and the data in it (raw, below)
@@ -92,11 +93,13 @@ async function boot() {
   const skinRegions = new Set(skinUrl ? modelIndex.skin : []);
   // stand-ins the build drew for structures the source has no mesh for (tools/model3d/generated.py)
   const generatedKeys = new Set(modelIndex?.generated || []);
+  // the exercises' rig (assets/3d/rig.json): they play only where the 3D skeleton and the rig exist
+  const canPlay = !!(modelView && manifest.model3d?.rig && modelKeys.has('skeleton'));
   const layers = manifest.layers.map((l, i) => ({ ...l, data: datas[i], svgs: svgs[i] }));
   // biological sex: one graph per setting, built on first use from the data filtered by js/sex.js (the first is neutral)
   const sexes = manifest.sexes?.length ? manifest.sexes : [{ id: 'none', name: 'Not set' }];
   const sexById = new Map(sexes.map((x) => [x.id, x]));
-  const rawEn = { layers, links: linkFiles.flatMap((f) => f.links || []), linkTypes: manifest.linkTypes, regions: regionsData };
+  const rawEn = { layers, links: linkFiles.flatMap((f) => f.links || []), linkTypes: manifest.linkTypes, regions: regionsData, ...(exercisesData ? { exercises: exercisesData } : {}) };
   // the data in the language on show; the graphs are built from it (forLang first: overlays merge by index)
   let raw = forLang(rawEn, firstLang);
   const graphs = new Map(); // sex -> Graph, for the language on show
@@ -115,7 +118,10 @@ async function boot() {
   const hint = $('#map-hint');
   // the quiz's topics for the panel (quizTopics, further down)
   const quizApi = { topics: (st) => quizTopics(st), round: QUIZ_ROUND };
-  let panel = createPanel(graph, t, manifest.reading, quizApi);
+  // the exercises play on the 3D skeleton: the panel shows the player there, and "Play in 3D" in the drawings
+  const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const playerApi = { can3d: () => canPlay, reduced: reducedMotion };
+  let panel = createPanel(graph, t, manifest.reading, quizApi, playerApi);
   let search = null, browse = null; // created further down; useSex() rebuilds them
 
   const viewById = new Map(views.map((v) => [v.id, v]));
@@ -175,6 +181,7 @@ async function boot() {
         model = createModel3d({
           canvas, bounds: modelIndex.bounds, info: (id) => infoById.get(id), onPick, onHover,
           onTurn: (front) => { modelFront = front; renderControls(store.get()); if (!settingsEl.hidden) renderSettings(store.get()); },
+          onMotion: (m) => syncPlayer(m),
         });
         return model;
       }).catch((err) => { modelLoad = null; setStatus(t('model.failed')); throw err; });
@@ -270,6 +277,13 @@ async function boot() {
     return !found.length || found.includes(current) ? current : found[0];
   }
   const setView = (v) => store.set(viewPatch(store.get(), v));
+  // the drawing (front or back) that shows most of what an exercise works: the bridge's glutes are on the back
+  function exerciseFlat(id, current) {
+    const keys = graph.exerciseTargets(id);
+    const count = (v) => keys.filter((k) => map.viewsOf([k]).includes(v)).length;
+    const best = svgViews.map((v) => v.id).reduce((a, b) => (count(b) > count(a) ? b : a));
+    return current && !is3d(current) && count(current) === count(best) ? current : best;
+  }
   // a style other than the default only exists where some layer has a drawing for it in this view
   const styleIn = (s, v) => s === styles[0].id || manifest.layers.some((l) => l.styles?.[s]?.[v]);
   // whether the drawings shown in this view and style draw any joint as anatomy (`.ja`, the realistic skeleton)
@@ -300,14 +314,14 @@ async function boot() {
   // ------------------------------------------------------------------ biological sex
   // does the route's structure, group or region exist in this graph? (home and hurt always do)
   const routeIn = (g, route) => (route.view === 'node' ? !!g.node(route.id) : route.view === 'group' ? !!g.group(route.id)
-    : route.view === 'region' ? g.regions.has(route.id) : true);
+    : route.view === 'region' ? g.regions.has(route.id) : route.view === 'exercise' ? g.exercises.has(route.id) : true);
   // a shared link to a sex-specific page (#/s/prostate) switches to the sex that has it
   const sexFor = (route, current) => (routeIn(graphFor(current), route) ? current
     : sexes.map((x) => x.id).find((x) => routeIn(graphFor(x), route)) || current);
   // swap the graph and everything built from it; the caller puts { sex } in its store patch
   function useSex(sx) {
     graph = graphFor(sx);
-    panel = createPanel(graph, t, manifest.reading, quizApi);
+    panel = createPanel(graph, t, manifest.reading, quizApi, playerApi);
     search?.setGraph(graph, t);
     if (browse) buildBrowse(browse, graph, t);
     prefs.set('sex', sx);
@@ -352,6 +366,8 @@ async function boot() {
   let zoomNext = false, inApp = false;
   const navigate = (path, { zoom: z = false } = {}) => { zoomNext = z; inApp = true; Router.go(path); };
   const regionKey = (r) => (r.side ? `${r.id}:${r.side}` : r.id);
+  // the header's mode switch: which of its entries a route belongs to
+  const modeOf = (r) => (Router.isHurt(r) ? 'hurt' : r.view === 'quiz' ? 'quiz' : Router.isExercise(r) ? 'exercises' : 'explore');
 
   function onRoute() {
     tooltip.hidden = true; // a hover label from the last page would point at the wrong thing
@@ -383,6 +399,17 @@ async function boot() {
     if (route.view === 'quiz') {
       if (!prev.quiz) patch.quiz = quizSetup();
       else if (prev.quiz.phase === 'ask') Object.assign(patch, quizLayers({ ...prev, ...patch }, prev.quiz.q, !!prev.quiz.answered));
+    }
+    // an exercise: the skeleton and the muscles on (the muscles in focus); entering from outside the exercises opens the
+    // 3D view, where it plays (in the drawings it only shows what it works)
+    if (route.view === 'exercise' && graph.exercises.has(route.id)) {
+      if (canPlay && prev.route.view !== 'exercise' && !is3d((patch.view || prev.view))) Object.assign(patch, viewPatch({ ...prev, ...patch }, modelView));
+      else if (!is3d(patch.view || prev.view)) Object.assign(patch, viewPatch({ ...prev, ...patch }, exerciseFlat(route.id, patch.view || prev.view)));
+      const here = layersIn(patch.view || prev.view);
+      patch.visible = new Set(EXERCISE_LAYERS.filter((id) => here.includes(id)));
+      if (!patch.visible.size) patch.visible = new Set(prev.visible);
+      if (here.includes('muscles')) patch.active = 'muscles';
+      if (prev.hidden.size) patch.hidden = new Set();
     }
     if (route.view !== 'region' || (prev.probe && prev.probe.rkey !== regionKey(route))) patch.probe = null;
     store.set(patch);
@@ -421,6 +448,10 @@ async function boot() {
         graph.regionKeys(reg.id, reg.paired ? r.side : null).forEach((k) => rsel.add(k));
         graph.regionStructures(reg, reg.paired ? r.side : null).forEach((k) => rel.add(k));
       }
+    } else if (r.view === 'exercise' && graph.exercises.has(r.id)) {
+      // what it works, and the joints it moves
+      graph.exerciseTargets(r.id).forEach((k) => sel.add(k));
+      graph.exerciseJoints(r.id).forEach((k) => rel.add(k));
     } else if (r.view === 'quiz' && st.quiz?.phase === 'ask') {
       // the structure a question shows (name it, its connections), or, once answered, where the one to find is
       const { q, answered: a } = st.quiz;
@@ -441,6 +472,7 @@ async function boot() {
     const h = highlights(st);
     if (is3d(st.view)) {
       if (st.route.view === 'region') { ensureModelLayers(st).then(() => model?.frameRegions([...h.rsel])); return; }
+      if (st.route.view === 'exercise') return; // the player frames the whole movement
       if (!h.sel.size) return;
       // the model may still be loading the layer: frame once it's there
       ensureModelLayers(st).then(() => model?.frame([...h.sel], { parts: h.sel.size === 2 ? [...h.sel] : null, insets: mapInsets(canvas) }));
@@ -508,12 +540,15 @@ async function boot() {
 
   // ------------------------------------------------------------------ rendering
   function renderControls(st) {
-    const mode = Router.isHurt(st.route) ? 'hurt' : st.route.view === 'quiz' ? 'quiz' : 'explore';
+    const mode = modeOf(st.route);
     for (const b of document.querySelectorAll('.modes button')) {
       const on = b.dataset.mode === mode;
       b.setAttribute('aria-checked', String(on));
       b.tabIndex = on ? 0 : -1;
     }
+    // phones: the switch is a menu behind one button that names the mode on show
+    const cur = document.querySelector(`.modes button[data-mode="${mode}"]`);
+    $('#mode-current').textContent = (cur?.querySelector('.short') || cur)?.textContent || '';
     const here = layersIn(st.view);
     const active = activeIn(st);
     const vname = nameIn('views', st.view);
@@ -609,6 +644,7 @@ async function boot() {
     // the focus is nowhere (a tap on the map, a search result, Escape) or would vanish with the old page
     const lost = !document.activeElement || document.activeElement === document.body;
     panelBody.innerHTML = panel.render(st);
+    if (st.route.view === 'exercise') syncPlayer(); // the player's controls as the model has them
     if (top || quizTop) { panelBody.scrollTop = 0; panelEl.scrollTop = 0; quizTop = false; }
     const heading = panelBody.querySelector('h2');
     if (heading) heading.tabIndex = -1;
@@ -636,7 +672,9 @@ async function boot() {
   let quizSaid = '';
   // a selector for a panel control, to find it again after the panel is drawn again
   function focusKey(el) {
-    for (const a of ['data-nav', 'data-layer-on', 'data-expand', 'data-back', 'data-quiz-topic', 'data-quiz-kind', 'data-quiz-answer', 'href']) {
+    // "Play in 3D" is replaced by the player: the focus moves to its play button
+    if (el.hasAttribute?.('data-x-3d')) return '[data-x-3d], [data-x-play]';
+    for (const a of ['data-nav', 'data-layer-on', 'data-expand', 'data-back', 'data-quiz-topic', 'data-quiz-kind', 'data-quiz-answer', 'data-x-play', 'data-x-step', 'data-x-seek', 'data-x-slow', 'href']) {
       if (el.hasAttribute?.(a)) return `[${a}="${CSS.escape(el.getAttribute(a))}"]`;
     }
     return null;
@@ -834,10 +872,27 @@ async function boot() {
     b.addEventListener('click', () => {
       const { mode } = b.dataset;
       const r = store.get().route;
-      if (mode === (Router.isHurt(r) ? 'hurt' : r.view === 'quiz' ? 'quiz' : 'explore')) return;
-      navigate(mode === 'hurt' ? 'hurt' : mode === 'quiz' ? 'quiz' : '');
+      if (modesOpen) setModesOpen(false, { refocus: true });
+      if (mode === modeOf(r)) return;
+      navigate({ hurt: 'hurt', quiz: 'quiz', exercises: 'exercises' }[mode] || '');
     });
   }
+  // phones (css/app.css): the mode switch opens as a menu from #mode-toggle; an outside tap, Escape or tabbing away
+  // closes it
+  const modesWrap = $('.modes-wrap'), modeToggle = $('#mode-toggle');
+  let modesOpen = false;
+  function setModesOpen(open, { refocus = false } = {}) {
+    modesOpen = open;
+    modesWrap.dataset.open = String(open);
+    modeToggle.setAttribute('aria-expanded', String(open));
+    if (open) modesWrap.querySelector('.modes [aria-checked="true"]')?.focus();
+    else if (refocus && narrow.matches) modeToggle.focus();
+  }
+  modeToggle.addEventListener('click', () => setModesOpen(!modesOpen));
+  document.addEventListener('pointerdown', (e) => { if (modesOpen && !modesWrap.contains(e.target)) setModesOpen(false); });
+  modesWrap.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modesOpen) { e.stopPropagation(); setModesOpen(false, { refocus: true }); } });
+  modesWrap.addEventListener('focusout', (e) => { if (modesOpen && e.relatedTarget && !modesWrap.contains(e.relatedTarget)) setModesOpen(false); });
+  narrow.addEventListener('change', () => setModesOpen(false));
   // zoom: the SVG's viewBox, or the 3D camera
   const zoomBy = (f) => { if (is3d(store.get().view)) model?.zoomBy(f); else zoom.zoomBy(f); };
   // reset: the whole body, upright (in 3D, still from the side it is seen from)
@@ -857,7 +912,10 @@ async function boot() {
     setFacing(svgViews[(i + 1) % svgViews.length].id);
   };
   // 2D / 3D (M)
-  const setDisplay = (d) => setView(d === '3d' ? modelView : lastFlat);
+  const setDisplay = (d) => {
+    const st = store.get();
+    setView(d === '3d' ? modelView : st.route.view === 'exercise' && graph.exercises.has(st.route.id) ? exerciseFlat(st.route.id, lastFlat) : lastFlat);
+  };
   const toggleDisplay = () => { if (modelView) setDisplay(is3d(store.get().view) ? '2d' : '3d'); };
   const toggleStyle = () => {
     const st = store.get();
@@ -960,7 +1018,7 @@ async function boot() {
   };
   // Offline: what a visit fetches only on demand (the realistic drawings, the 3D view) saved ahead (js/offline.js).
   // OFFLINE_MB is that download, compressed, give or take: update it when the models or drawings grow a lot.
-  const OFFLINE_MB = 6;
+  const OFFLINE_MB = 7;
   let offlineSaving = false;
   async function renderOffline() {
     const note = $('#offline-note'), btn = $('#offline-save');
@@ -1047,6 +1105,8 @@ async function boot() {
   panelEl.addEventListener('click', (e) => {
     const qb = e.target.closest('[data-quiz-topic],[data-quiz-kind],[data-quiz-start],[data-quiz-answer],[data-quiz-show],[data-quiz-next],[data-quiz-setup]');
     if (qb) { quizClick(qb); return; }
+    const xb = e.target.closest('[data-x-play],[data-x-step],[data-x-slow],[data-x-3d]');
+    if (xb) { exerciseClick(xb); return; }
     const exp = e.target.closest('[data-expand]');
     if (exp) {
       exp.hidden = true;
@@ -1140,6 +1200,13 @@ async function boot() {
     const chars = shortcutsOn();
     if (!chars && e.key !== 'Escape' && !(e.shiftKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown'))) return;
     if (e.key === '/') { e.preventDefault(); search.focus(); }
+    else if (model?.motion && store.get().route.view === 'exercise' && (e.key === ' ' || ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.shiftKey))
+      && e.target !== canvas && !(e.target instanceof Element && e.target.closest('button, a, summary, [role="radio"], [role="slider"]'))) {
+      // an exercise playing in 3D: Space plays and pauses, ← / → step through its key poses (the canvas keeps its
+      // arrow keys for turning the body, and a focused control its own keys)
+      e.preventDefault();
+      if (e.key === ' ') exerciseToggle(); else exerciseStep(e.key === 'ArrowRight' ? 1 : -1);
+    }
     else if (/^[1-9]$/.test(e.key) && store.get().route.view === 'quiz') {
       // the quiz: 1–4 pick an option
       const b = panelBody.querySelectorAll('[data-quiz-answer]')[Number(e.key) - 1];
@@ -1147,8 +1214,10 @@ async function boot() {
     }
     else if (e.key === 'Escape') {
       if (!browse.hidden) { setBrowse(false); return; }
+      if (modesOpen) { setModesOpen(false, { refocus: true }); return; } // the phone's mode menu, wherever the focus is
       const r = store.get().route;
       if (r.view === 'region') navigate('hurt');
+      else if (r.view === 'exercise') navigate('exercises');
       else if (r.view !== 'home' && r.view !== 'hurt') navigate('');
     } else if (e.key === '+' || e.key === '=') zoomBy(0.7);
     else if (e.key === '-' || e.key === '_') zoomBy(1.4);
@@ -1219,6 +1288,78 @@ async function boot() {
     const own = !applyingScene && (st.visible !== prev.visible || st.hidden !== prev.hidden || st.active !== prev.active);
     if (own || st.route.view !== 'home' || st.view !== prev.view || st.sex !== prev.sex) endShowcase();
     else if (st.lang !== prev.lang) renderShowcase();
+  });
+
+  // ------------------------------------------------------------------ exercises (#/exercises, #/x/<id>; data/exercises.json)
+  // An exercise page in 3D plays its motion on the skeleton (js/model3d.js, js/motion.js), the muscles bending with it;
+  // leaving the page or the 3D view puts the body back at rest. The panel's player (data-x-*) is kept in step by
+  // syncPlayer from the model's onMotion, without re-rendering the panel while it plays.
+  const EXERCISE_LAYERS = ['skeleton', 'muscles'];
+  let rigLoad = null, xSlow = false, xStarting = null;
+  const ensureRig = (m) => {
+    if (!rigLoad) rigLoad = load(manifest.model3d.rig).then((j) => m.setRig(j)).catch((err) => { rigLoad = null; throw err; });
+    return rigLoad;
+  };
+  // the motion as the player takes it: the exercise's own, with its starting position and id
+  const motionOf = (x) => ({ ...x.motion, position: x.position, id: x.id });
+  function syncExercise(st) {
+    const x = st.route.view === 'exercise' && canPlay && is3d(st.view) ? graph.exercises.get(st.route.id) : null;
+    if (!x) {
+      xStarting = null;
+      if (model?.motion) { model.rest(); renderMap(store.get()); }
+      return;
+    }
+    if (model?.motion?.motion.id === x.id || xStarting === x.id) return;
+    xStarting = x.id;
+    ensureModelLayers(st).then(() => ensureRig(model)).then(() => {
+      const now = store.get();
+      if (xStarting !== x.id || now.route.view !== 'exercise' || now.route.id !== x.id || !is3d(now.view)) return;
+      xStarting = null;
+      model.play(motionOf(x), { insets: mapInsets(canvas) });
+      model.setSpeed(xSlow ? 0.5 : 1);
+      renderMap(store.get());
+    }).catch((err) => { xStarting = null; console.warn('[Corpus] the exercise could not play', err); });
+  }
+  store.subscribe((st, prev) => { if (st.route !== prev.route || st.view !== prev.view || st.sex !== prev.sex || st.lang !== prev.lang) syncExercise(st); });
+  // the play button and the slider follow the player (the slider is left alone while it is being dragged)
+  let xSeeking = false;
+  function syncPlayer(m = model?.motion) {
+    const play = panelBody.querySelector('[data-x-play]');
+    if (!play) return;
+    const playing = !!m?.playing;
+    if (play.getAttribute('aria-pressed') !== String(playing)) {
+      play.setAttribute('aria-pressed', String(playing));
+      play.querySelector('.pl-label').textContent = t(playing ? 'exercise.pause' : 'exercise.play');
+    }
+    const seek = panelBody.querySelector('[data-x-seek]');
+    if (seek && !xSeeking) seek.value = String(Math.round((m?.t || 0) * 1000));
+    panelBody.querySelector('[data-x-slow]')?.setAttribute('aria-pressed', String(xSlow));
+  }
+  // one key pose on or back (wrapping round), paused there: the way through a movement without animation
+  function exerciseStep(dir) {
+    const m = model?.motion;
+    if (!m) return;
+    const keys = [...new Set(model.keyTimes().map((k) => (k >= 1 ? 0 : k)))].sort((a, b) => a - b);
+    const cur = m.t >= 1 ? 0 : m.t;
+    const next = dir > 0 ? keys.find((k) => k > cur + 0.001) ?? keys[0] : [...keys].reverse().find((k) => k < cur - 0.001) ?? keys[keys.length - 1];
+    model.pause();
+    model.seek(next);
+  }
+  const exerciseToggle = () => { const m = model?.motion; if (!m) return; if (m.playing) model.pause(); else model.resume(); };
+  function exerciseClick(b) {
+    const d = b.dataset;
+    if (b.hasAttribute('data-x-3d')) setDisplay('3d');
+    else if ('xPlay' in d) exerciseToggle();
+    else if (d.xStep) exerciseStep(Number(d.xStep));
+    else if ('xSlow' in d) { xSlow = !xSlow; model?.setSpeed(xSlow ? 0.5 : 1); syncPlayer(); }
+  }
+  panelEl.addEventListener('input', (e) => {
+    const seek = e.target.closest?.('[data-x-seek]');
+    if (!seek || !model?.motion) return;
+    xSeeking = true;
+    model.pause();
+    model.seek(Number(seek.value) / 1000);
+    xSeeking = false;
   });
 
   // ------------------------------------------------------------------ quiz (#/quiz; questions from js/quiz.js)
@@ -1362,7 +1503,8 @@ async function boot() {
           manifest, raw: rawEn, lang: await getLang(L.id), enUi,
           source: await read(sourceFile(manifest, L.id), 'json').catch(() => null),
         })));
-        return m.validate({ raw: rawEn, manifest, map, models: await m.modelsFrom(manifest, read), skin: await m.skinFrom(manifest, read), langs });
+        return m.validate({ raw: rawEn, manifest, map, models: await m.modelsFrom(manifest, read), skin: await m.skinFrom(manifest, read), langs,
+          rig: manifest.model3d?.rig ? await read(manifest.model3d.rig, 'json').catch(() => null) : null });
       });
   }
   // handy for poking around in the console; graph is the current sex's graph

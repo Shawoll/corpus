@@ -18,9 +18,9 @@ export const normalize = (s) =>
 
 export class Graph {
   // t: js/i18n.js's createT() for the search results' labels (English when left out, as in the data check)
-  constructor({ layers, links = [], linkTypes = {}, regions = { regions: [] }, t = null }) {
+  constructor({ layers, links = [], linkTypes = {}, regions = { regions: [] }, exercises = null, t = null }) {
     this.layers = layers;
-    this.t = t || ((key, v) => ({ 'search.joint': 'Joint', 'search.group': 'Group', 'search.region': 'Where does it hurt?' }[key]
+    this.t = t || ((key, v) => ({ 'search.joint': 'Joint', 'search.group': 'Group', 'search.region': 'Where does it hurt?', 'search.exercise': 'Exercise' }[key]
       || (key === 'search.in' ? `in ${v.name}` : key === 'search.pain' ? `Pain: ${v.name}` : key)));
     this.linkTypes = linkTypes;
     this.nodes = new Map();
@@ -46,6 +46,17 @@ export class Graph {
 
     this.regionsData = regions;
     this.regions = new Map((regions.regions || []).map((r) => [r.id, r]));
+    // exercises (data/exercises.json): by id, their body-area groups, and which exercises work each structure key
+    this.exercisesData = exercises || { exercises: [], groups: [] };
+    this.exercises = new Map((this.exercisesData.exercises || []).map((x) => [x.id, x]));
+    this.exerciseGroups = new Map((this.exercisesData.groups || []).map((g) => [g.id, g]));
+    this.exerciseIndex = new Map(); // structure key -> [exercise id]
+    for (const x of this.exercises.values()) {
+      for (const k of [...this.exerciseTargets(x.id), ...this.exerciseJoints(x.id)]) {
+        if (!this.exerciseIndex.has(k)) this.exerciseIndex.set(k, []);
+        if (!this.exerciseIndex.get(k).includes(x.id)) this.exerciseIndex.get(k).push(x.id);
+      }
+    }
     this.searchIndex = this.#buildSearch();
   }
 
@@ -223,6 +234,25 @@ export class Graph {
     return [...new Set(out)];
   }
 
+  // ------------------------------------------------------------ exercises
+  // the keys of what an exercise works (its target muscles, @groups expanded) and of the joints it moves; a paired
+  // structure counts on both sides unless the reference names one ("hamstrings:right")
+  #exerciseKeys(refs) {
+    const out = [];
+    for (const r of this.expandRefs(refs || [])) {
+      const { id, side } = parseKey(r);
+      out.push(...this.keysFor(id, side));
+    }
+    return [...new Set(out)];
+  }
+  exerciseTargets(id) { return this.#exerciseKeys(this.exercises.get(id)?.targets); }
+  exerciseJoints(id) { return this.#exerciseKeys(this.exercises.get(id)?.joints); }
+  // the exercises that work any of these keys (a muscle, or a joint they move), in the order of the data
+  exercisesFor(keys) {
+    const ids = new Set(keys.flatMap((k) => this.exerciseIndex.get(k) || []));
+    return [...this.exercises.keys()].filter((id) => ids.has(id));
+  }
+
   // ------------------------------------------------------------ search
   #buildSearch() {
     const t = this.t;
@@ -241,6 +271,7 @@ export class Graph {
     }
     for (const g of this.groups.values()) idx.push({ kind: 'group', id: g.id, label: g.name, meta: t('search.group'), terms: [[g.name, 1], ...en(g)], weight: 1 });
     for (const r of this.regions.values()) idx.push({ kind: 'region', id: r.id, label: r.name, meta: t('search.region'), terms: [[r.name, 1], ...en(r)], weight: -8 });
+    for (const x of this.exercises.values()) idx.push({ kind: 'exercise', id: x.id, label: x.name, meta: t('search.exercise'), terms: [[x.name, 1], ...en(x)], weight: -1 });
     // conditions are searchable too: "tennis elbow" finds the forearm extensors, "appendicitis" the area and organ
     for (const n of this.nodes.values()) {
       for (const i of n.issues || []) idx.push({ kind: 'issue', id: n.id, label: i.name, meta: t('search.in', { name: n.name }), terms: [[i.name, 0.9], [i.nameEn, 0.85]], weight: -2 });

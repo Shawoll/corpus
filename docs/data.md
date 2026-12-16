@@ -6,6 +6,8 @@ The anatomy lives in `data/*.json`, one file per layer, plus `links.json`, `regi
 
 `data/manifest.json` lists the views (Front, Back, 3D), the drawing styles, the biological sex settings, the layers (each with its data file, its drawings per view and style, and its 3D model), the link types and the region files. The order of `layers` is the drawing order, bottom first.
 
+`exercises` names `data/exercises.json`, and `model3d.rig` the rig the exercises play on.
+
 Two more lists shape the page rather than the anatomy:
 
 - `reading`: the free outside sources a page links to under "Further reading" (MSD Manual, MedlinePlus, Wikipedia, TeachMeAnatomy, Kenhub). Each has a search `url` with `{q}`, which becomes the English name, and an optional `lang` map of the same search in another language, which gets the name as shown there. Its `on` list says where it appears: `structure`, `group`, `region` (searched as "<area> pain") and `issue` (a small link after each common issue and cause of pain).
@@ -58,6 +60,15 @@ The data is written in English. Other languages overlay its text from `locales/<
 { "id": "knee", "name": "Knee", "paired": true, "structures": ["femur", "tibia", "knee"],
   "causes": [{ "title": "Meniscus tear", "signs": "…", "urgency": "doctor", "related": ["knee"] }],
   "redFlags": ["…", { "text": "…", "sex": "male" }] }  // functions and redFlags items: a string or { text, sex }
+// a self-care cause can offer exercises: { "title": "Neck strain", "urgency": "self-care", "exercises": ["chin-tuck"], … }
+
+// an exercise (data/exercises.json, beside its disclaimer, stopIf and groups)
+{ "id": "glute-bridge", "name": "Bridge", "group": "hips", "position": "supine-knees-bent", "level": "easy",
+  "summary": "…", "targets": ["gluteus-maximus", "@quadriceps"], "joints": ["hip"],
+  "dose": { "sets": 2, "reps": 10, "holdS": 3, "perSide": false },
+  "steps": ["…"], "tips": ["…"], "avoidIf": ["…"],
+  "motion": { "view": "side", "duration": 5, "anchor": ["foot"], "prop": "chair",   // view, anchor and prop optional
+    "frames": [{ "t": 0, "pose": {} }, { "t": 0.35, "root": { "flex": -25 }, "pose": { "thigh": { "flex": -45 } } }, …] } }
 ```
 
 ## Adding a structure or a layer

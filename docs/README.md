@@ -10,6 +10,7 @@
 | [Offline](offline.md) | The service worker, "Save for offline" and installing the app |
 | [Languages](i18n.md) | Translations: the locale files, how they overlay the data, the check and the tools |
 | [Plain pages](pages.md) | The static page per area and structure for search engines, and the sitemap |
+| [Exercises review](exercises-review.md) | The checklist for a physiotherapist's review of the exercises |
 
 Elsewhere in the repository:
 

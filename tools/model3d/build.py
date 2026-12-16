@@ -32,6 +32,7 @@ import fbx  # noqa: E402
 import generated  # noqa: E402
 import joints  # noqa: E402
 import outlines  # noqa: E402
+import rig as rigging  # noqa: E402
 import skin  # noqa: E402
 from resolve import ROOT, load, resolve, side_of  # noqa: E402
 
@@ -184,7 +185,7 @@ class Glb:
         return len(self.views) - 1
 
     def add(self, key, v, f, extras=None, attrs=None):
-        """One mesh node. attrs: extra vertex attributes {'_NAME': int16 array n×4} (glTF custom attributes)."""
+        """One mesh node. attrs: extra vertex attributes {'_NAME': int16 or uint8 array n×4} (glTF custom attributes)."""
         q = np.clip(np.round((v - self.origin) / self.step), 0, 65535).astype(np.uint16)
         v_ = q.astype(np.float32) * self.step + self.origin  # normals from what is drawn
         nrm = normals(v_, f)
@@ -207,9 +208,11 @@ class Glb:
         ]
         attributes = {'POSITION': a, 'NORMAL': a + 1}
         for name, arr in (attrs or {}).items():
-            av = self._view(np.ascontiguousarray(arr, dtype=np.int16).view(np.uint8).reshape(n, 8), 8, n, 'ATTRIBUTES', 34962)
+            byte = arr.dtype == np.uint8
+            raw = np.ascontiguousarray(arr, dtype=np.uint8 if byte else np.int16).view(np.uint8).reshape(n, 4 if byte else 8)
+            av = self._view(raw, raw.shape[1], n, 'ATTRIBUTES', 34962)
             attributes[name] = len(self.accessors)
-            self.accessors.append({'bufferView': av, 'componentType': 5122, 'count': n, 'type': 'VEC4'})
+            self.accessors.append({'bufferView': av, 'componentType': 5121 if byte else 5122, 'count': n, 'type': 'VEC4'})
         self.meshes.append({'name': key, 'primitives': [{'attributes': attributes, 'indices': a + 2, 'material': 0}]})
         node = {'name': key, 'mesh': len(self.meshes) - 1, 'translation': [float(x) for x in self.origin],
                 'scale': [self.step] * 3}
@@ -274,8 +277,8 @@ def key_meshes(layer, res, known, geo):
     return meshes
 
 
-def build_skin(index, res, structures, geo, origin, step):
-    """assets/3d/skin.glb: one mesh with a _HURT attribute per vertex: (2D x, 2D y) × 16, area index, 0."""
+def build_skin(index, res, structures, geo, origin, step, rig):
+    """assets/3d/skin.glb: one mesh with a _HURT attribute per vertex: (2D x, 2D y) × 16, area index, 0 (and _RIG)."""
     parts = skin.skin_parts(index)
     v, f = weld(*merge([geo[(p['file'], p['i'])] for p in parts]))
     total = len(f)
@@ -289,7 +292,7 @@ def build_skin(index, res, structures, geo, origin, step):
     hurt[:, 0:2] = np.clip(np.round(flat * skin.FLAT_SCALE), -32767, 32767)
     hurt[:, 2] = area
     glb = Glb(origin, step)
-    glb.add('skin', v, f, {'skin': True, 'regions': keys, 'flatScale': skin.FLAT_SCALE}, attrs={'_HURT': hurt})
+    glb.add('skin', v, f, {'skin': True, 'regions': keys, 'flatScale': skin.FLAT_SCALE}, attrs={'_HURT': hurt, '_RIG': rig.weights('skin', 'skin', v)})
     size = glb.write(OUT / 'skin.glb', 'skin')
     print(f'skin: {total:,} → {len(f):,} triangles, {(area > 0).mean():.0%} of vertices in an area, '
           f'{size / 1e6:.2f} MB', file=sys.stderr)
@@ -313,10 +316,12 @@ def main(only):
         wanted |= {(p['file'], p['i']) for l in res for parts in res[l].values() for p in parts}
     if with_skin or set(layers) & outlines.LAYERS:  # the bones the 2D fit uses
         wanted |= {(p['file'], p['i']) for parts in res['skeleton'].values() for p in parts}
-    if with_skin:  # the skin's own parts, and the bones its 2D fit uses
+    if with_skin:  # the skin's own parts
         wanted |= {(p['file'], p['i']) for p in skin.skin_parts(index)}
-        wanted |= {(p['file'], p['i']) for parts in res['skeleton'].values() for p in parts}
+    wanted |= {(p['file'], p['i']) for parts in res['skeleton'].values() for p in parts}  # the rig's bones
     geo = read_parts(wanted)
+    rig = rigging.Rig({k: v for k, (v, _) in key_meshes('skeleton', res, structures['skeleton'], geo).items()}, structures)
+    rig.write(OUT / 'rig.json')
     OUT.mkdir(parents=True, exist_ok=True)
     keys_file = OUT / 'keys.json'
     old = json.loads(keys_file.read_text()) if keys_file.exists() else {}
@@ -365,14 +370,15 @@ def main(only):
             # three.js strips ':' from node names, so the key also goes in extras (→ userData)
             glb.add(name, v2, f2, {'key': name, **({'sex': sex} if sex else {}),
                                    **({'generated': True} if name in made else {}),
-                                   **({'shell': True} if cid in generated.SHELL else {})})
+                                   **({'shell': True} if cid in generated.SHELL else {})},
+                    attrs={'_RIG': rig.weights(layer, name, v2)})
             final[key] = (v2, f2)
             tris += len(f2)
         layer_keys = sorted({k.partition('|')[0] for k in meshes})
         if layer == 'skeleton':  # joint markers where the bones meet, named with the joint keys
             groups = {cid for cid, s in known.items() if (s.get('count') or 1) / (2 if s.get('paired') else 1) > 1}
             for jk, (v, f, cls) in sorted(joints.build({k: v for k, (v, _) in final.items()}, groups).items()):
-                glb.add(jk, v, f, {'key': jk, 'joint': cls})
+                glb.add(jk, v, f, {'key': jk, 'joint': cls}, attrs={'_RIG': rig.markers(v, len(joints.SPHERE[0]))})
                 layer_keys.append(jk)
                 tris += len(f)
         size = glb.write(OUT / f'{layer}.glb', layer)
@@ -394,7 +400,7 @@ def main(only):
             outlines.write(layer, {k: m for k, m in final.items() if k not in keep}, skin.flat_fit(bones), by_key)
         print(f'{layer}: {len(meshes)} keys, {total:,} → {tris:,} triangles, {size / 1e6:.2f} MB', file=sys.stderr)
     if with_skin:
-        skin_regions = build_skin(index, res, structures, geo, origin, step)
+        skin_regions = build_skin(index, res, structures, geo, origin, step, rig)
     # bounds: the whole body (every source part), in metres, so the app can frame it before any model loads
     lo = np.min([p['min'] for p in index if p['min']], axis=0) * CM
     hi = np.max([p['max'] for p in index if p['max']], axis=0) * CM

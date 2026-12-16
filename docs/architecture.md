@@ -17,6 +17,7 @@ js/panel.js             the detail panel for every kind of page
 js/search.js            type-ahead search
 js/browse.js            the browse list (keyboard access to everything)
 js/quiz.js              quiz questions made from the graph (pure)
+js/motion.js            the exercises' motions: keyframes → the rig's rotations (pure)
 js/router.js            hash routes
 js/state.js             a tiny observable store
 js/sex.js               biological sex: filters the data for one setting (forSex)
@@ -59,7 +60,7 @@ One graph is built per biological sex setting (Not set, Female, Male), from the 
 
 ## Routes and state
 
-Routes live in the URL hash: `#/s/<id>[/<side>]` for a structure, `#/g/<group>`, `#/hurt`, `#/r/<region>[/<side>]` and `#/quiz`. Navigation always goes `Router.go()` → `hashchange` → `onRoute()` → `store.set()` → render. The store (`js/state.js`) compares fields by reference, so every change passes a new object.
+Routes live in the URL hash: `#/s/<id>[/<side>]` for a structure, `#/g/<group>`, `#/hurt`, `#/r/<region>[/<side>]`, `#/quiz`, `#/exercises` and `#/x/<exercise>`. Navigation always goes `Router.go()` → `hashchange` → `onRoute()` → `store.set()` → render. The store (`js/state.js`) compares fields by reference, so every change passes a new object.
 
 Besides the layers that are on (`visible`), the store holds `hidden`: the ids of single organs taken off the map with the checklist beside the Organs chip. Neither is saved. `highlights()` turns `hidden` into keys, leaving out what is selected, and both the map (class `hid`) and the 3D model hide them; probing ("Under this spot") still finds them, and opening a hidden structure brings it back. A visit with no address opens on a random `showcase` scene from the manifest (layers, organs moved aside and a framed part of the body, with a caption); opening anything, a layer or tick of the reader's own, another view or the reset button ends it.
 
@@ -68,6 +69,10 @@ The view (Front, Back, 3D), drawing style, biological sex, language, theme, colo
 ## The quiz
 
 `#/quiz` (the third mode, beside Explore and Where does it hurt?) runs a round of ten questions on one layer, or on all of them, drawn in the view on show. `js/quiz.js` makes each question from the graph, so it needs no data of its own and works in every language: **find** a named structure on the map (a tap, in 2D or 3D; a tap on what lies over it counts too), **name** what is highlighted, or pick what a highlighted structure **connects** to (its nerve, its blood supply, where a muscle starts…; `ASKS` lists the link types it asks about, each with a `quiz.ask.<type>.<dir>` string). Wrong options are of the same type and, where it can, the same group and kind, and never anything connected to the structure. The round lives in the store (`quiz`), not the address; each question turns its layer on in focus with the skeleton behind it as context, and the topic, kinds and best score per topic stay on the device (`corpus:quiz`).
+
+## Exercises
+
+`#/exercises` (the fourth mode; on phones the mode switch opens as a menu) lists the exercises of `data/exercises.json` by body area, and `#/x/<id>` opens one. Entering an exercise from elsewhere switches to 3D, turns the skeleton and the muscles on, selects the muscles it works and relates the joints it moves; `main.js` (the exercises section) loads `assets/3d/rig.json` and calls `model.play()`, and leaving the page or the 3D view calls `model.rest()`. The player in the panel (`data-x-*`: play / pause, step back and on through the key poses, the slider, half speed; Space and ← / → too) is kept in step by the model's `onMotion`, without re-rendering the panel. In the drawings the page highlights the same muscles and offers "Play in 3D". With reduced motion nothing starts on its own. The graph indexes which exercises work each structure (`exercisesFor`), for the structure pages, and a self-care cause in `regions.json` can list exercises. How the body moves is in [3D model](3d-model.md#exercises-the-rig).
 
 ## Drawing it
 

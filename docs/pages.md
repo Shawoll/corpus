@@ -7,6 +7,7 @@ en/index.html               every area and structure, linked (sk/index.html in S
 en/pain/<region>.html       a "Where does it hurt?" area
 en/anatomy/<id>.html        a structure or joint: both sides on one page
 en/group/<id>.html          a group
+en/exercise/<id>.html       an exercise (its text; the animation plays only in the app)
 sitemap.xml                 every page, for search engines
 ```
 

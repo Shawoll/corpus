@@ -20,7 +20,8 @@
   "model3d": {
     "keys": "assets/3d/keys.json",
     "skin": "assets/3d/skin.glb",
-    "license": "assets/3d/LICENSE.md"
+    "license": "assets/3d/LICENSE.md",
+    "rig": "assets/3d/rig.json"
   },
   "styles": [
     {
@@ -345,6 +346,7 @@
   "links": [
     "data/links.json"
   ],
+  "exercises": { "data": "data/exercises.json" },
   "regions": {
     "svg": {
       "anterior": "assets/svg/regions-anterior.svg",
